@@ -4,6 +4,10 @@ from pathlib import Path
 
 import pandas as pd
 
+from experiments.models.inventory_policy import (
+    InventoryPolicyConfig,
+)
+
 from experiments.single_agent.inventory_agent import (
     SingleInventoryAgent,
 )
@@ -13,9 +17,10 @@ def run_single_agent_experiment(
     dataframe: pd.DataFrame,
 ) -> pd.DataFrame:
 
+    config = InventoryPolicyConfig()
+
     agent = SingleInventoryAgent(
-        safety_stock=10.0,
-        lead_time=3,
+        config=config,
     )
 
     results: list[dict] = []
@@ -35,9 +40,7 @@ def run_single_agent_experiment(
             recent["demand"].mean()
         )
 
-        forecast = float(
-            recent["demand"].mean()
-        )
+        forecast = daily_demand
 
         current_stock = float(
             recent["demand"].iloc[-1] * 2

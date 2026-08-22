@@ -2,6 +2,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from experiments.models.inventory_policy import (
+    InventoryPolicyConfig,
+    calculate_inventory_decision,
+)
+
 
 @dataclass(frozen=True)
 class AgentResult:
@@ -22,7 +27,9 @@ class DemandSensingAgent:
                 "Demand history cannot be empty."
             )
 
-        forecast = sum(demand) / len(demand)
+        forecast = (
+            sum(demand) / len(demand)
+        )
 
         return AgentResult(
             agent="demand_sensing",
@@ -33,34 +40,34 @@ class DemandSensingAgent:
 
 class InventoryAgent:
 
+    def __init__(
+        self,
+        config: InventoryPolicyConfig | None = None,
+    ) -> None:
+
+        self.config = (
+            config
+            or InventoryPolicyConfig()
+        )
+
+        self.config.validate()
+
     def decide(
         self,
         current_stock: float,
         forecast: float,
-        safety_stock: float = 10.0,
     ) -> AgentResult:
 
-        reorder_point = (
-            forecast + safety_stock
+        decision = calculate_inventory_decision(
+            forecast_demand=forecast,
+            current_stock=current_stock,
+            config=self.config,
         )
-
-        if current_stock < reorder_point:
-
-            quantity = (
-                reorder_point
-                - current_stock
-            )
-
-            return AgentResult(
-                agent="inventory",
-                decision="ORDER",
-                value=quantity,
-            )
 
         return AgentResult(
             agent="inventory",
-            decision="HOLD",
-            value=0.0,
+            decision=decision.decision,
+            value=decision.order_quantity,
         )
 
 
@@ -80,14 +87,24 @@ class ProcurementAgent:
 
 class RetailMultiAgentSystem:
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        config: InventoryPolicyConfig | None = None,
+    ) -> None:
+
+        self.config = (
+            config
+            or InventoryPolicyConfig()
+        )
 
         self.demand_agent = (
             DemandSensingAgent()
         )
 
         self.inventory_agent = (
-            InventoryAgent()
+            InventoryAgent(
+                config=self.config
+            )
         )
 
         self.procurement_agent = (

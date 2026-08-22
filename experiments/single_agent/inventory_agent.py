@@ -2,6 +2,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from experiments.models.inventory_policy import (
+    InventoryPolicyConfig,
+    calculate_inventory_decision,
+)
+
 
 @dataclass(frozen=True)
 class InventoryDecision:
@@ -17,29 +22,21 @@ class SingleInventoryAgent:
     """
     Deterministic single-agent inventory decision model.
 
-    The agent combines demand forecast, current inventory,
-    lead-time demand and safety stock to determine whether
-    replenishment is required.
+    The agent delegates inventory policy calculations to the
+    shared deterministic inventory policy.
     """
 
     def __init__(
         self,
-        safety_stock: float = 10.0,
-        lead_time: int = 3,
+        config: InventoryPolicyConfig | None = None,
     ) -> None:
 
-        if safety_stock < 0:
-            raise ValueError(
-                "safety_stock must be non-negative."
-            )
+        self.config = (
+            config
+            or InventoryPolicyConfig()
+        )
 
-        if lead_time <= 0:
-            raise ValueError(
-                "lead_time must be positive."
-            )
-
-        self.safety_stock = safety_stock
-        self.lead_time = lead_time
+        self.config.validate()
 
     def decide(
         self,
@@ -49,31 +46,17 @@ class SingleInventoryAgent:
         daily_demand: float,
     ) -> InventoryDecision:
 
-        reorder_point = (
-            daily_demand * self.lead_time
-            + self.safety_stock
+        policy_decision = calculate_inventory_decision(
+            forecast_demand=daily_demand,
+            current_stock=current_stock,
+            config=self.config,
         )
-
-        if current_stock < reorder_point:
-
-            quantity = max(
-                forecast_demand + self.safety_stock
-                - current_stock,
-                0.0,
-            )
-
-            decision = "ORDER"
-
-        else:
-
-            quantity = 0.0
-            decision = "HOLD"
 
         return InventoryDecision(
             sku=sku,
             current_stock=current_stock,
             forecast_demand=forecast_demand,
-            reorder_point=reorder_point,
-            quantity=quantity,
-            decision=decision,
+            reorder_point=policy_decision.reorder_point,
+            quantity=policy_decision.order_quantity,
+            decision=policy_decision.decision,
         )
