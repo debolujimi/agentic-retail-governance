@@ -1,0 +1,69 @@
+datasets:
+
+  m5:
+    name: "M5 Forecasting - Accuracy"
+    provider: "Kaggle"
+    source: "kaggle.com/competitions/m5-forecasting-accuracy"
+    role: "primary"
+    domain: "retail"
+    tasks:
+      - demand_forecasting
+      - inventory_simulation
+      - pricing_analysis
+      - procurement_simulation
+    files:
+      - sales_train_validation.csv
+      - sales_train_evaluation.csv
+      - calendar.csv
+      - sell_prices.csv
+    target: "sales"
+    frequency: "daily"
+    horizon_days: 28
+    notes: >
+      Primary benchmark dataset. Inventory and procurement variables
+      will be simulated because observed inventory and supplier data
+      are not provided.
+
+  favorita:
+    name: "Corporacion Favorita Grocery Sales Forecasting"
+    provider: "Kaggle"
+    source: "kaggle.com/competitions/favorita-grocery-sales-forecasting"
+    role: "secondary_validation"
+    domain: "grocery_retail"
+    tasks:
+      - demand_forecasting
+      - inventory_simulation
+      - pricing_analysis
+    files:
+      - train.csv
+      - test.csv
+      - stores.csv
+      - items.csv
+      - transactions.csv
+      - oil.csv
+      - holidays_events.csv
+    target: "unit_sales"
+    frequency: "daily"
+    notes: >
+      Secondary validation dataset for testing transferability
+      across a different grocery retail environment.
+
+  rossmann:
+    name: "Rossmann Store Sales"
+    provider: "Kaggle"
+    source: "kaggle.com/competitions/rossmann-store-sales"
+    role: "contextual_validation"
+    domain: "retail"
+    tasks:
+      - demand_forecasting
+      - pricing_analysis
+    files:
+      - train.csv
+      - test.csv
+      - store.csv
+    target: "Sales"
+    frequency: "daily"
+    horizon_days: 42
+    notes: >
+      External validation dataset focused on store-level sales
+      forecasting and promotional context.

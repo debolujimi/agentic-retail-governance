@@ -1,0 +1,40 @@
+project:
+  name: agentic_retail
+  artefact: RAIET
+  version: "0.1.0"
+  environment: development
+
+architecture:
+  orchestration_framework: langgraph
+  architecture_type: multi_agent
+  human_oversight: enabled
+
+agents:
+  demand_sensing:
+    enabled: true
+
+  inventory_management:
+    enabled: true
+
+  pricing:
+    enabled: true
+
+  procurement:
+    enabled: true
+
+  customer_engagement:
+    enabled: true
+
+governance:
+  approval_required: true
+  audit_logging: true
+  decision_traceability: true
+
+data:
+  raw_path: data/raw
+  processed_path: data/processed
+  external_path: data/external
+
+experiments:
+  results_path: results
+  figures_path: figures

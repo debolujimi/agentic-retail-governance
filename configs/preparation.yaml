@@ -1,0 +1,27 @@
+m5:
+  dataset_name: "m5"
+
+  source_files:
+    sales: "sales_train_validation.csv"
+    calendar: "calendar.csv"
+    prices: "sell_prices.csv"
+
+  output:
+    directory: "data/processed/m5"
+    filename: "m5_canonical.csv"
+
+  preprocessing:
+    standardise_columns: true
+    parse_dates: true
+    remove_empty_rows: true
+
+  modelling:
+    date_column: "date"
+    target_column: "sales"
+
+  identifiers:
+    item: "item_id"
+    store: "store_id"
+    department: "dept_id"
+    category: "cat_id"
+    state: "state_id"

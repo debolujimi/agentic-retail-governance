@@ -1,0 +1,54 @@
+selection_criteria:
+
+  retail_relevance:
+    description: >
+      Dataset must represent a genuine retail transaction,
+      sales, store, product, customer, or inventory-related
+      context.
+
+  task_relevance:
+    description: >
+      Dataset must contain variables capable of supporting
+      at least one defined retail agent task.
+
+  temporal_information:
+    description: >
+      Dataset should contain temporal information sufficient
+      for forecasting or sequential analysis where applicable.
+
+  reproducibility:
+    description: >
+      Dataset must be publicly accessible or have a clearly
+      documented reproducible acquisition procedure.
+
+  variable_completeness:
+    description: >
+      Required variables for the intended experiment must
+      be present or derivable without introducing unsupported
+      assumptions.
+
+  data_volume:
+    description: >
+      Dataset should provide sufficient observations for
+      statistically meaningful training, validation, and
+      testing.
+
+  leakage_control:
+    description: >
+      Dataset must permit temporal or otherwise appropriate
+      separation of training, validation, and test data.
+
+  agent_coverage:
+    description: >
+      Dataset should provide meaningful support for one or
+      more specialised retail agents.
+
+  operational_plausibility:
+    description: >
+      Variables should permit construction of realistic
+      retail decision scenarios rather than purely synthetic
+      conversational tasks.
+
+decision_rule:
+  minimum_criteria_required: 7
+  preferred_criteria_required: 9
