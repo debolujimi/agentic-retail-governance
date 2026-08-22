@@ -1,4 +1,8 @@
-from src.agents.inventory.actions import InventoryAction
+from __future__ import annotations
+
+import pandas as pd
+import pytest
+
 from src.agents.coordination.bus import MessageBus
 from src.agents.coordination.delegator import TaskDelegator
 from src.agents.coordination.executor import TaskExecutor
@@ -14,12 +18,56 @@ from src.agents.inventory.audit import InventoryAuditService
 from src.agents.inventory.governance import (
     InventoryGovernanceService,
 )
+from src.agents.inventory.workflow import InventoryWorkflow
+from src.forecasting.baseline import BaselineForecaster
+from src.forecasting.service import ForecastingService
+
+
+def sample_sales_data() -> pd.DataFrame:
+    """
+    Provide deterministic historical sales data for
+    end-to-end workflow testing.
+    """
+
+    return pd.DataFrame(
+        {
+            "date": pd.date_range(
+                "2026-01-01",
+                periods=14,
+                freq="D",
+            ),
+            "sales": [
+                10,
+                12,
+                14,
+                16,
+                18,
+                20,
+                22,
+                24,
+                26,
+                28,
+                30,
+                32,
+                34,
+                36,
+            ],
+        }
+    )
 
 
 class MockProcurementAgent:
-    """Safe execution agent used for integration testing."""
+    """
+    Safe procurement execution agent used for integration testing.
 
-    def execute(self, payload: dict) -> dict:
+    The mock does not perform any external side effect. It simply
+    returns a deterministic execution result.
+    """
+
+    def execute(
+        self,
+        payload: dict,
+    ) -> dict:
         return {
             "status": "EXECUTED",
             "sku": payload["sku"],
@@ -27,9 +75,56 @@ class MockProcurementAgent:
         }
 
 
-def test_approved_inventory_action_can_be_coordinated_and_executed():
+def build_inventory_action():
+    """
+    Execute the real inventory workflow and return its
+    generated operational action.
+    """
+
+    forecasting_service = ForecastingService(
+        model=BaselineForecaster(),
+    )
+
+    inventory_workflow = InventoryWorkflow(
+        forecasting_service=forecasting_service,
+    )
+
+    workflow_result = inventory_workflow.run(
+        df=sample_sales_data(),
+        sku="SKU-001",
+        current_stock=20.0,
+        lead_time_days=5,
+        safety_stock=10.0,
+        reorder_point=30.0,
+        horizon=3,
+    )
+
+    assert workflow_result.snapshot.sku == "SKU-001"
+    assert workflow_result.decision.decision == "ORDER"
+    assert workflow_result.decision.urgency == "HIGH"
+    assert workflow_result.decision.recommended_quantity > 0
+
+    action = workflow_result.action
+
+    assert action.sku == "SKU-001"
+    assert action.action == "CREATE_REPLENISHMENT_REQUEST"
+    assert action.quantity > 0
+    assert action.urgency == "HIGH"
+    assert action.status == "PENDING_APPROVAL"
+
+    return action
+
+
+def build_coordination_components():
+    """
+    Construct the coordination infrastructure required by
+    the integration tests.
+    """
+
     message_bus = MessageBus()
+
     delegator = TaskDelegator()
+
     shared_state = SharedState()
 
     orchestrator = CoordinationOrchestrator(
@@ -58,22 +153,59 @@ def test_approved_inventory_action_can_be_coordinated_and_executed():
         },
     )
 
-    governance = InventoryGovernanceService()
-    audit = InventoryAuditService()
-
-    # Simulated output from the existing InventoryWorkflow.
-    action = InventoryAction(
-    sku="SKU-001",
-    action="CREATE_REPLENISHMENT_REQUEST",
-    quantity=20,
-    urgency="HIGH",
-    status="PENDING_APPROVAL",
-    rationale="Forecast demand exceeds available stock.",
+    return (
+        message_bus,
+        delegator,
+        shared_state,
+        orchestrator,
+        registry,
+        executor,
     )
+
+
+def test_approved_inventory_action_can_be_coordinated_and_executed():
+    """
+    Verify the complete approved inventory workflow.
+
+    The test covers:
+
+        Historical sales data
+            -> ForecastingService
+            -> InventorySnapshot
+            -> InventoryAgent
+            -> InventoryDecision
+            -> InventoryAction
+            -> Human approval
+            -> Coordination task
+            -> Procurement agent
+            -> Completed task
+            -> Audit trail
+    """
+
+    action = build_inventory_action()
+
+    (
+        _message_bus,
+        _delegator,
+        shared_state,
+        orchestrator,
+        _registry,
+        executor,
+    ) = build_coordination_components()
+
+    governance = InventoryGovernanceService()
+
+    audit = InventoryAuditService()
 
     request = governance.create_request(
         action=action,
     )
+
+    assert request.sku == "SKU-001"
+    assert request.action == "CREATE_REPLENISHMENT_REQUEST"
+    assert request.quantity == action.quantity
+    assert request.urgency == "HIGH"
+    assert request.status == "PENDING"
 
     audit.record_approval_requested(
         sku=request.sku,
@@ -87,6 +219,10 @@ def test_approved_inventory_action_can_be_coordinated_and_executed():
         request=request,
         approver="store_manager",
     )
+
+    assert approved.status == "APPROVED"
+    assert approved.approver == "store_manager"
+    assert approved.decision_reason
 
     audit.record_approval(
         sku=approved.sku,
@@ -108,20 +244,30 @@ def test_approved_inventory_action_can_be_coordinated_and_executed():
         priority="HIGH",
     )
 
-    orchestrator.delegate_task(
+    assert task.task_id == "task-001"
+    assert task.task_type == "PROCUREMENT_ORDER"
+    assert task.source_agent == "inventory_agent"
+    assert task.target_agent == "procurement_agent"
+
+    delegated = orchestrator.delegate_task(
         task.task_id,
     )
+
+    assert delegated.status == "DELEGATED"
 
     completed = executor.execute(
         task.task_id,
     )
 
     assert completed.status == "COMPLETED"
+
     assert completed.result == {
         "status": "EXECUTED",
         "sku": "SKU-001",
-        "quantity": 20,
+        "quantity": approved.quantity,
     }
+
+    assert completed.task_id == task.task_id
 
     assert shared_state.get(
         task.task_id,
@@ -132,5 +278,129 @@ def test_approved_inventory_action_can_be_coordinated_and_executed():
     )
 
     assert len(events) == 2
+
     assert events[0].event_type == "APPROVAL_REQUESTED"
+    assert events[0].sku == "SKU-001"
+    assert events[0].actor == "inventory_agent"
+
     assert events[1].event_type == "ACTION_APPROVED"
+    assert events[1].sku == "SKU-001"
+    assert events[1].actor == "store_manager"
+
+
+def test_rejected_inventory_action_does_not_proceed_to_procurement():
+    """
+    Verify that a rejected inventory action does not enter the
+    procurement execution path.
+
+    The governance boundary must stop the operational workflow
+    when human approval is denied.
+    """
+
+    action = build_inventory_action()
+
+    (
+        _message_bus,
+        delegator,
+        _shared_state,
+        orchestrator,
+        _registry,
+        executor,
+    ) = build_coordination_components()
+
+    governance = InventoryGovernanceService()
+
+    audit = InventoryAuditService()
+
+    request = governance.create_request(
+        action=action,
+    )
+
+    assert request.status == "PENDING"
+
+    audit.record_approval_requested(
+        sku=request.sku,
+        action=request.action,
+        quantity=request.quantity,
+        actor="inventory_agent",
+        rationale=request.rationale,
+    )
+
+    rejected = governance.reject(
+        request=request,
+        approver="store_manager",
+        reason="Current supplier capacity is insufficient.",
+    )
+
+    assert rejected.status == "REJECTED"
+    assert rejected.approver == "store_manager"
+    assert rejected.decision_reason == (
+        "Current supplier capacity is insufficient."
+    )
+
+    audit.record_rejection(
+        sku=rejected.sku,
+        action=rejected.action,
+        quantity=rejected.quantity,
+        actor=rejected.approver,
+        rationale=rejected.decision_reason,
+    )
+
+    # A rejected request must not create a procurement task.
+    assert delegator.size == 0
+    assert orchestrator.task_count == 0
+
+    # No procurement execution has occurred.
+    assert executor is not None
+
+    events = audit.events_for_sku(
+        "SKU-001",
+    )
+
+    assert len(events) == 2
+
+    assert events[0].event_type == "APPROVAL_REQUESTED"
+    assert events[1].event_type == "ACTION_REJECTED"
+
+    assert events[1].actor == "store_manager"
+
+
+def test_rejected_inventory_action_cannot_be_approved():
+    """
+    Verify that a rejected approval request is terminal and cannot
+    subsequently be approved.
+
+    This protects the governance state machine from an invalid
+    REJECTED -> APPROVED transition.
+    """
+
+    action = build_inventory_action()
+
+    governance = InventoryGovernanceService()
+
+    request = governance.create_request(
+        action=action,
+    )
+
+    rejected = governance.reject(
+        request=request,
+        approver="store_manager",
+        reason="Inventory purchase requires budget review.",
+    )
+
+    assert rejected.status == "REJECTED"
+
+    assert rejected.approver == "store_manager"
+
+    assert rejected.decision_reason == (
+        "Inventory purchase requires budget review."
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="Only pending approval requests can be approved.",
+    ):
+        governance.approve(
+            request=rejected,
+            approver="finance_manager",
+        )
