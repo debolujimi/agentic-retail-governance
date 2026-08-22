@@ -145,12 +145,13 @@ def build_coordination_components():
     procurement_agent = MockProcurementAgent()
 
     executor = TaskExecutor(
-        delegator=delegator,
-        registry=registry,
-        message_bus=message_bus,
-        agents={
-            "procurement_agent": procurement_agent,
-        },
+    delegator=delegator,
+    registry=registry,
+    message_bus=message_bus,
+    agents={
+        "procurement_agent": procurement_agent,
+    },
+    shared_state=shared_state,
     )
 
     return (
@@ -270,8 +271,15 @@ def test_approved_inventory_action_can_be_coordinated_and_executed():
     assert completed.task_id == task.task_id
 
     assert shared_state.get(
-        task.task_id,
-    ) is None
+    task.task_id,
+    ) == {
+    "status": "COMPLETED",
+    "result": {
+        "status": "EXECUTED",
+        "sku": "SKU-001",
+        "quantity": approved.quantity,
+    },
+    }
 
     events = audit.events_for_sku(
         "SKU-001",
@@ -482,12 +490,13 @@ def test_approved_inventory_action_failure_is_propagated_through_coordination():
     failing_procurement_agent = FailingProcurementAgent()
 
     failing_executor = TaskExecutor(
-        delegator=delegator,
-        registry=registry,
-        message_bus=message_bus,
-        agents={
-            "procurement_agent": failing_procurement_agent,
-        },
+    delegator=delegator,
+    registry=registry,
+    message_bus=message_bus,
+    agents={
+        "procurement_agent": failing_procurement_agent,
+    },
+    shared_state=shared_state,
     )
 
     task = orchestrator.create_task(
@@ -531,8 +540,11 @@ def test_approved_inventory_action_failure_is_propagated_through_coordination():
     # executor results into SharedState. Therefore the state
     # repository remains unchanged by this execution path.
     assert shared_state.get(
-        "task-failure-001",
-    ) is None
+    "task-failure-001",
+    ) == {
+    "status": "FAILED",
+    "error": "Procurement execution failed for SKU SKU-001.",
+    }
 
     # Verify that the failure message was published.
     messages = message_bus.messages
