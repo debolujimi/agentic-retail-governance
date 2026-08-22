@@ -404,3 +404,166 @@ def test_rejected_inventory_action_cannot_be_approved():
             request=rejected,
             approver="finance_manager",
         )
+
+class FailingProcurementAgent:
+    """
+    Procurement agent that deliberately fails during execution.
+
+    Used to verify that the coordination layer correctly handles
+    downstream agent failure.
+    """
+
+    def execute(
+        self,
+        payload: dict,
+    ) -> dict:
+        raise RuntimeError(
+            f"Procurement execution failed for SKU "
+            f"{payload['sku']}."
+        )
+
+
+def test_approved_inventory_action_failure_is_propagated_through_coordination():
+    """
+    Verify that failure of an approved procurement action is
+    propagated through the coordination layer.
+
+    Expected behaviour:
+
+        approved inventory action
+            -> coordination task
+            -> delegated task
+            -> procurement execution
+            -> execution failure
+            -> FAILED task
+            -> TASK_FAILED message
+    """
+
+    action = build_inventory_action()
+
+    (
+        message_bus,
+        delegator,
+        shared_state,
+        orchestrator,
+        registry,
+        _executor,
+    ) = build_coordination_components()
+
+    governance = InventoryGovernanceService()
+
+    audit = InventoryAuditService()
+
+    request = governance.create_request(
+        action=action,
+    )
+
+    audit.record_approval_requested(
+        sku=request.sku,
+        action=request.action,
+        quantity=request.quantity,
+        actor="inventory_agent",
+        rationale=request.rationale,
+    )
+
+    approved = governance.approve(
+        request=request,
+        approver="store_manager",
+    )
+
+    audit.record_approval(
+        sku=approved.sku,
+        action=approved.action,
+        quantity=approved.quantity,
+        actor=approved.approver,
+        rationale=approved.decision_reason,
+    )
+
+    failing_procurement_agent = FailingProcurementAgent()
+
+    failing_executor = TaskExecutor(
+        delegator=delegator,
+        registry=registry,
+        message_bus=message_bus,
+        agents={
+            "procurement_agent": failing_procurement_agent,
+        },
+    )
+
+    task = orchestrator.create_task(
+        task_id="task-failure-001",
+        task_type="PROCUREMENT_ORDER",
+        source_agent="inventory_agent",
+        target_agent="procurement_agent",
+        payload={
+            "sku": approved.sku,
+            "quantity": approved.quantity,
+        },
+        priority="HIGH",
+    )
+
+    delegated = orchestrator.delegate_task(
+        task.task_id,
+    )
+
+    assert delegated.status == "DELEGATED"
+
+    failed = failing_executor.execute(
+        task.task_id,
+    )
+
+    assert failed.status == "FAILED"
+
+    assert failed.error == (
+        "Procurement execution failed for SKU SKU-001."
+    )
+
+    assert failed.result is None
+
+    assert failed.task_id == "task-failure-001"
+
+    # The failure should be persisted in the task lifecycle.
+    assert delegator.get_task(
+        "task-failure-001",
+    ).status == "FAILED"
+
+    # The current CoordinationOrchestrator does not persist
+    # executor results into SharedState. Therefore the state
+    # repository remains unchanged by this execution path.
+    assert shared_state.get(
+        "task-failure-001",
+    ) is None
+
+    # Verify that the failure message was published.
+    messages = message_bus.messages
+
+    failure_messages = [
+        message
+        for message in messages
+        if message.message_type == "TASK_FAILED"
+    ]
+
+    assert len(failure_messages) == 1
+
+    failure_message = failure_messages[0]
+
+    assert failure_message.sender == "procurement_agent"
+    assert failure_message.recipient == "inventory_agent"
+
+    assert failure_message.payload == {
+        "task_id": "task-failure-001",
+        "error": (
+            "Procurement execution failed for SKU SKU-001."
+        ),
+    }
+
+    # Governance audit remains intact. The execution failure is a
+    # coordination event, not a human governance decision.
+    events = audit.events_for_sku(
+        "SKU-001",
+    )
+
+    assert len(events) == 2
+
+    assert events[0].event_type == "APPROVAL_REQUESTED"
+    assert events[1].event_type == "ACTION_APPROVED"       
