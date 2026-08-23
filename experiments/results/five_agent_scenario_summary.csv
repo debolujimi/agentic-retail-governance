@@ -1,0 +1,7 @@
+scenario,observations,mean_stock_forecast_ratio,orders,holds,procurements,no_procurements,price_increases,price_reductions,price_holds,promotions,back_in_stock_alerts,substitutes,standard_engagements,approvals_required,completed_workflows,mean_trace_length
+NORMAL_DEMAND,10,5.0,0,10,0,10,0,0,10,0,0,0,10,0,10,6.0
+DEMAND_SPIKE,10,1.3333333333333333,10,0,10,0,0,0,10,0,0,0,10,10,10,6.0
+DEMAND_DROP,10,6.666666666666667,0,10,0,10,0,10,0,10,0,0,0,0,10,6.0
+STOCK_SHORTAGE,10,0.9,10,0,10,0,0,0,10,0,10,0,0,10,10,6.0
+SEVERE_SHORTAGE,10,0.2666666666666667,10,0,10,0,10,0,0,0,10,0,0,10,10,6.0
+STOCKOUT,10,0.0,10,0,10,0,10,0,0,0,0,10,0,10,10,6.0
