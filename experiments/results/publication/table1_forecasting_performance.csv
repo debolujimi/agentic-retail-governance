@@ -1,0 +1,5 @@
+Model,MAE,RMSE,MAPE
+Seasonal naive,5.93,7.21,11.11
+Random forest,9.42,10.98,27.67
+Moving average,11.08,12.63,38.18
+Naive,11.81,13.64,40.53

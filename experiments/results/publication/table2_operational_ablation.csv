@@ -1,0 +1,6 @@
+Configuration,N,Nominal success (%),Operational completion (%),Failure (%),Order decision (%),Coordination (%),Governance compliance (%),Recovery (%)
+Full system,50,80.0,100.0,0.0,40.0,100.0,100.0,100.0
+No coordination,50,80.0,100.0,0.0,40.0,0.0,100.0,100.0
+No governance,50,80.0,100.0,0.0,40.0,100.0,0.0,100.0
+No resilience,50,80.0,80.0,20.0,40.0,100.0,100.0,0.0
+Single agent,50,80.0,80.0,20.0,40.0,0.0,0.0,0.0

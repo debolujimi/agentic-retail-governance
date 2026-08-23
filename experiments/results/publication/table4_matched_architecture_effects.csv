@@ -1,0 +1,12 @@
+Configuration,Outcome,Matched pairs,Full system (%),Ablated system (%),Architecture advantage (pp),95% CI,Affected pairs
+No coordination,Coordination,5000,100.0,0.0,100.0,"[100.00, 100.00]",5000
+No governance,Governance compliance,677,100.0,0.0,100.0,"[100.00, 100.00]",677
+No governance,Governance violation,5000,0.0,13.54,13.54,"[7.62, 18.82]",677
+No resilience,Operational completion,5000,100.0,79.52,20.48,"[19.72, 21.12]",1024
+No resilience,Unrecovered failure,5000,0.0,20.48,20.48,"[19.72, 21.12]",1024
+No resilience,Recovery,1024,100.0,0.0,100.0,"[100.00, 100.00]",1024
+Single agent,Operational completion,5000,100.0,79.52,20.48,"[19.72, 21.12]",1024
+Single agent,Coordination,5000,100.0,0.0,100.0,"[100.00, 100.00]",5000
+Single agent,Governance compliance,677,100.0,0.0,100.0,"[100.00, 100.00]",677
+Single agent,Governance violation,5000,0.0,13.54,13.54,"[7.62, 18.82]",677
+Single agent,Recovery,1024,100.0,0.0,100.0,"[100.00, 100.00]",1024
