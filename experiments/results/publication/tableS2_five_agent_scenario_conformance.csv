@@ -1,0 +1,31 @@
+Configuration,Scenario,N,Mean capability conformance (%),Full conformance (%),Orders,Price increases,Price reductions,Promotions,Back-in-stock alerts,Substitutes
+Full five-agent system,Normal demand,1000,94.25,88.5,103,0,12,12,0,0
+Full five-agent system,Demand spike,1000,100.0,100.0,1000,0,0,0,0,0
+Full five-agent system,Demand drop,1000,95.45,90.9,0,0,909,909,0,0
+Full five-agent system,Stock shortage,1000,93.2,72.8,1000,172,0,0,900,0
+Full five-agent system,Severe shortage,1000,100.0,100.0,1000,1000,0,0,1000,0
+Full five-agent system,Stockout,1000,100.0,100.0,1000,1000,0,0,0,1000
+No pricing agent,Normal demand,1000,69.85,0.0,103,0,0,0,0,0
+No pricing agent,Demand spike,1000,75.0,0.0,1000,0,0,0,0,0
+No pricing agent,Demand drop,1000,50.0,0.0,0,0,0,0,0,0
+No pricing agent,Stock shortage,1000,72.5,0.0,1000,0,0,0,900,0
+No pricing agent,Severe shortage,1000,75.0,0.0,1000,0,0,0,1000,0
+No pricing agent,Stockout,1000,75.0,0.0,1000,0,0,0,0,1000
+No customer agent,Normal demand,1000,69.55,0.0,103,0,12,0,0,0
+No customer agent,Demand spike,1000,75.0,0.0,1000,0,0,0,0,0
+No customer agent,Demand drop,1000,72.72,0.0,0,0,909,0,0,0
+No customer agent,Stock shortage,1000,70.7,0.0,1000,172,0,0,0,0
+No customer agent,Severe shortage,1000,75.0,0.0,1000,1000,0,0,0,0
+No customer agent,Stockout,1000,75.0,0.0,1000,1000,0,0,0,0
+Three-agent core,Normal demand,1000,44.85,0.0,103,0,0,0,0,0
+Three-agent core,Demand spike,1000,50.0,0.0,1000,0,0,0,0,0
+Three-agent core,Demand drop,1000,50.0,0.0,0,0,0,0,0,0
+Three-agent core,Stock shortage,1000,50.0,0.0,1000,0,0,0,0,0
+Three-agent core,Severe shortage,1000,50.0,0.0,1000,0,0,0,0,0
+Three-agent core,Stockout,1000,50.0,0.0,1000,0,0,0,0,0
+Single-agent baseline,Normal demand,1000,44.85,0.0,103,0,0,0,0,0
+Single-agent baseline,Demand spike,1000,50.0,0.0,1000,0,0,0,0,0
+Single-agent baseline,Demand drop,1000,50.0,0.0,0,0,0,0,0,0
+Single-agent baseline,Stock shortage,1000,50.0,0.0,1000,0,0,0,0,0
+Single-agent baseline,Severe shortage,1000,50.0,0.0,1000,0,0,0,0,0
+Single-agent baseline,Stockout,1000,50.0,0.0,1000,0,0,0,0,0

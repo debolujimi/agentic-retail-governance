@@ -1,0 +1,6 @@
+Configuration,N,Active agents,Mean capability conformance (%),Median capability conformance (%),Full conformance (%),Pricing response (%),Customer response (%),Order rate (%),Approval rate (%)
+Full five-agent system,6000,5,97.15,100.0,92.03,100.0,100.0,68.38,68.38
+No pricing agent,6000,4,69.56,75.0,0.0,0.0,100.0,68.38,68.38
+No customer agent,6000,4,73.0,75.0,0.0,100.0,0.0,68.38,68.38
+Three-agent core,6000,3,49.14,50.0,0.0,0.0,0.0,68.38,68.38
+Single-agent baseline,6000,1,49.14,50.0,0.0,0.0,0.0,68.38,68.38

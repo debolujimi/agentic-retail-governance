@@ -2,10 +2,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import matplotlib.pyplot as plt # type: ignore
+import matplotlib.pyplot as plt  # type: ignore
 import numpy as np
 import pandas as pd
 
+
+# ===================================================================
+# Project paths
+# ===================================================================
 
 PROJECT_ROOT = (
     Path(__file__)
@@ -30,9 +34,9 @@ FIGURES_DIR = (
 )
 
 
-# -------------------------------------------------------------------
+# ===================================================================
 # Source files
-# -------------------------------------------------------------------
+# ===================================================================
 
 TABLE1_PATH = (
     PUBLICATION_DIR
@@ -54,10 +58,20 @@ ROBUSTNESS_SCENARIO_EFFECTS_PATH = (
     / "robustness_scenario_effects.csv"
 )
 
+FIVE_AGENT_COMPARISON_SUMMARY_PATH = (
+    RESULTS_DIR
+    / "five_agent_comparison_summary.csv"
+)
 
-# -------------------------------------------------------------------
+TOPOLOGY_RESILIENCE_SUMMARY_PATH = (
+    RESULTS_DIR
+    / "topology_resilience_summary.csv"
+)
+
+
+# ===================================================================
 # Output figures
-# -------------------------------------------------------------------
+# ===================================================================
 
 FIGURE1_PATH = (
     FIGURES_DIR
@@ -79,6 +93,20 @@ FIGURE4_PATH = (
     / "figure4_architecture_effects_forest.png"
 )
 
+FIGURE5_PATH = (
+    FIGURES_DIR
+    / "figure5_five_agent_capability_conformance.png"
+)
+
+FIGURE6_PATH = (
+    FIGURES_DIR
+    / "figure6_topology_recomputation_cost.png"
+)
+
+
+# ===================================================================
+# Labels
+# ===================================================================
 
 SCENARIO_LABELS = {
     "DEMAND_DROP":
@@ -95,6 +123,9 @@ SCENARIO_LABELS = {
 
     "SEVERE_SHORTAGE":
         "Severe shortage",
+
+    "STOCKOUT":
+        "Stockout",
 }
 
 
@@ -116,16 +147,48 @@ CONFIGURATION_LABELS = {
 }
 
 
+FIVE_AGENT_CONFIGURATION_LABELS = {
+    "FULL_FIVE_AGENT":
+        "Full five-agent",
+
+    "NO_PRICING":
+        "No pricing",
+
+    "NO_CUSTOMER":
+        "No customer",
+
+    "THREE_AGENT_CORE":
+        "Three-agent core",
+
+    "SINGLE_AGENT":
+        "Single agent",
+}
+
+
+FAILURE_LABELS = {
+    "NONE":
+        "No failure",
+
+    "DEMAND":
+        "Demand",
+
+    "INVENTORY":
+        "Inventory",
+
+    "PROCUREMENT":
+        "Procurement",
+}
+
+
+# ===================================================================
+# Helpers
+# ===================================================================
+
 def require_file(
     path: Path,
 ) -> None:
-    """
-    Fail clearly when an expected result file
-    is unavailable.
-    """
 
     if not path.exists():
-
         raise FileNotFoundError(
             f"Required file not found: {path}"
         )
@@ -135,9 +198,6 @@ def save_figure(
     figure: plt.Figure,
     path: Path,
 ) -> None:
-    """
-    Save publication figure as high-resolution PNG.
-    """
 
     path.parent.mkdir(
         parents=True,
@@ -155,15 +215,11 @@ def save_figure(
     )
 
 
+# ===================================================================
+# Figure 1
+# ===================================================================
+
 def generate_forecasting_figure() -> None:
-    """
-    Figure 1.
-
-    Compare forecasting models on MAE and RMSE.
-
-    Lower values indicate better predictive
-    performance.
-    """
 
     require_file(
         TABLE1_PATH
@@ -263,14 +319,11 @@ def generate_forecasting_figure() -> None:
     )
 
 
-def generate_resilience_figure() -> None:
-    """
-    Figure 2.
+# ===================================================================
+# Figure 2
+# ===================================================================
 
-    Plot the operational-completion advantage
-    provided by resilience across progressively
-    stressful scenarios.
-    """
+def generate_resilience_figure() -> None:
 
     require_file(
         ROBUSTNESS_SCENARIO_EFFECTS_PATH
@@ -310,9 +363,7 @@ def generate_resilience_figure() -> None:
         dataframe[
             "scenario"
         ],
-        categories=(
-            scenario_order
-        ),
+        categories=scenario_order,
         ordered=True,
     )
 
@@ -426,13 +477,8 @@ def generate_resilience_figure() -> None:
                 x[index],
                 effect,
             ),
-            textcoords=(
-                "offset points"
-            ),
-            xytext=(
-                0,
-                9,
-            ),
+            textcoords="offset points",
+            xytext=(0, 9),
             ha="center",
             fontsize=9,
         )
@@ -445,13 +491,11 @@ def generate_resilience_figure() -> None:
     )
 
 
-def generate_governance_figure() -> None:
-    """
-    Figure 3.
+# ===================================================================
+# Figure 3
+# ===================================================================
 
-    Compare governance violation rates across
-    architectures under severe shortage.
-    """
+def generate_governance_figure() -> None:
 
     require_file(
         ROBUSTNESS_SUMMARY_PATH
@@ -482,9 +526,7 @@ def generate_governance_figure() -> None:
         dataframe[
             "configuration"
         ],
-        categories=(
-            configuration_order
-        ),
+        categories=configuration_order,
         ordered=True,
     )
 
@@ -538,7 +580,9 @@ def generate_governance_figure() -> None:
         0,
         max(
             100.0,
-            values.max()
+            float(
+                values.max()
+            )
             + 10.0,
         ),
     )
@@ -568,15 +612,11 @@ def generate_governance_figure() -> None:
     )
 
 
+# ===================================================================
+# Figure 4
+# ===================================================================
+
 def generate_architecture_forest_figure() -> None:
-    """
-    Figure 4.
-
-    Forest-style representation of selected
-    architecture effects.
-
-    Positive effects always favour FULL_SYSTEM.
-    """
 
     require_file(
         ROBUSTNESS_EFFECTS_PATH
@@ -696,7 +736,6 @@ def generate_architecture_forest_figure() -> None:
     )
 
     if plot_data.empty:
-
         raise ValueError(
             "No architecture effects available "
             "for Figure 4."
@@ -793,13 +832,8 @@ def generate_architecture_forest_figure() -> None:
                 effect,
                 y[index],
             ),
-            textcoords=(
-                "offset points"
-            ),
-            xytext=(
-                7,
-                0,
-            ),
+            textcoords="offset points",
+            xytext=(7, 0),
             va="center",
             fontsize=8,
         )
@@ -811,6 +845,277 @@ def generate_architecture_forest_figure() -> None:
         FIGURE4_PATH,
     )
 
+
+# ===================================================================
+# Figure 5
+# ===================================================================
+
+def generate_five_agent_capability_figure() -> None:
+    """
+    Compare capability conformance across the
+    complete five-agent system and reduced architectures.
+    """
+
+    require_file(
+        FIVE_AGENT_COMPARISON_SUMMARY_PATH
+    )
+
+    dataframe = pd.read_csv(
+        FIVE_AGENT_COMPARISON_SUMMARY_PATH
+    )
+
+    configuration_order = [
+        "FULL_FIVE_AGENT",
+        "NO_PRICING",
+        "NO_CUSTOMER",
+        "THREE_AGENT_CORE",
+        "SINGLE_AGENT",
+    ]
+
+    dataframe[
+        "configuration"
+    ] = pd.Categorical(
+        dataframe[
+            "configuration"
+        ],
+        categories=configuration_order,
+        ordered=True,
+    )
+
+    dataframe = (
+        dataframe
+        .sort_values(
+            "configuration"
+        )
+        .reset_index(
+            drop=True
+        )
+    )
+
+    labels = [
+        FIVE_AGENT_CONFIGURATION_LABELS[
+            str(configuration)
+        ]
+        for configuration in dataframe[
+            "configuration"
+        ].astype(str)
+    ]
+
+    values = dataframe[
+        "mean_capability_conformance"
+    ].to_numpy(
+        dtype=float
+    )
+
+    figure, axis = plt.subplots(
+        figsize=(9, 5.5)
+    )
+
+    bars = axis.bar(
+        labels,
+        values,
+    )
+
+    axis.set_title(
+        "Capability Conformance Across Agent Architectures"
+    )
+
+    axis.set_ylabel(
+        "Mean capability conformance (%)"
+    )
+
+    axis.set_xlabel(
+        "Architecture configuration"
+    )
+
+    axis.set_ylim(
+        0,
+        105,
+    )
+
+    axis.tick_params(
+        axis="x",
+        rotation=15,
+    )
+
+    axis.grid(
+        axis="y",
+        alpha=0.25,
+    )
+
+    axis.bar_label(
+        bars,
+        fmt="%.2f%%",
+        padding=3,
+        fontsize=9,
+    )
+
+    figure.tight_layout()
+
+    save_figure(
+        figure,
+        FIGURE5_PATH,
+    )
+
+
+# ===================================================================
+# Figure 6
+# ===================================================================
+
+def generate_topology_recomputation_figure() -> None:
+    """
+    Compare recomputation requirements for the
+    three-agent MAS and the single-agent topology.
+    """
+
+    require_file(
+        TOPOLOGY_RESILIENCE_SUMMARY_PATH
+    )
+
+    dataframe = pd.read_csv(
+        TOPOLOGY_RESILIENCE_SUMMARY_PATH
+    )
+
+    failure_order = [
+        "NONE",
+        "DEMAND",
+        "INVENTORY",
+        "PROCUREMENT",
+    ]
+
+    dataframe[
+        "failure_stage"
+    ] = pd.Categorical(
+        dataframe[
+            "failure_stage"
+        ],
+        categories=failure_order,
+        ordered=True,
+    )
+
+    mas = dataframe[
+        dataframe[
+            "topology"
+        ]
+        == "THREE_AGENT_CORE"
+    ].copy()
+
+    single = dataframe[
+        dataframe[
+            "topology"
+        ]
+        == "SINGLE_AGENT"
+    ].copy()
+
+    mas = (
+        mas
+        .sort_values(
+            "failure_stage"
+        )
+        .reset_index(
+            drop=True
+        )
+    )
+
+    single = (
+        single
+        .sort_values(
+            "failure_stage"
+        )
+        .reset_index(
+            drop=True
+        )
+    )
+
+    labels = [
+        FAILURE_LABELS[
+            str(stage)
+        ]
+        for stage in mas[
+            "failure_stage"
+        ].astype(str)
+    ]
+
+    x = np.arange(
+        len(labels)
+    )
+
+    width = 0.36
+
+    figure, axis = plt.subplots(
+        figsize=(9, 5.5)
+    )
+
+    mas_bars = axis.bar(
+        x - width / 2,
+        mas[
+            "mean_stage_executions"
+        ],
+        width,
+        label="Three-agent MAS",
+    )
+
+    single_bars = axis.bar(
+        x + width / 2,
+        single[
+            "mean_stage_executions"
+        ],
+        width,
+        label="Single-agent",
+    )
+
+    axis.set_title(
+        "Recomputation Cost Under Component Failure"
+    )
+
+    axis.set_ylabel(
+        "Mean stage executions"
+    )
+
+    axis.set_xlabel(
+        "Failure stage"
+    )
+
+    axis.set_xticks(
+        x
+    )
+
+    axis.set_xticklabels(
+        labels
+    )
+
+    axis.legend()
+
+    axis.grid(
+        axis="y",
+        alpha=0.25,
+    )
+
+    axis.bar_label(
+        mas_bars,
+        fmt="%.1f",
+        padding=3,
+        fontsize=9,
+    )
+
+    axis.bar_label(
+        single_bars,
+        fmt="%.1f",
+        padding=3,
+        fontsize=9,
+    )
+
+    figure.tight_layout()
+
+    save_figure(
+        figure,
+        FIGURE6_PATH,
+    )
+
+
+# ===================================================================
+# Main
+# ===================================================================
 
 def main() -> None:
 
@@ -868,6 +1173,26 @@ def main() -> None:
     )
 
     print(
+        "\nGenerating Figure 5..."
+    )
+
+    generate_five_agent_capability_figure()
+
+    print(
+        f"  ✓ {FIGURE5_PATH.name}"
+    )
+
+    print(
+        "\nGenerating Figure 6..."
+    )
+
+    generate_topology_recomputation_figure()
+
+    print(
+        f"  ✓ {FIGURE6_PATH.name}"
+    )
+
+    print(
         "\nGenerated publication figures:"
     )
 
@@ -876,6 +1201,8 @@ def main() -> None:
         FIGURE2_PATH,
         FIGURE3_PATH,
         FIGURE4_PATH,
+        FIGURE5_PATH,
+        FIGURE6_PATH,
     ]:
 
         print(

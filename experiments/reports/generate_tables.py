@@ -5,6 +5,10 @@ from pathlib import Path
 import pandas as pd
 
 
+# ===================================================================
+# Project paths
+# ===================================================================
+
 PROJECT_ROOT = (
     Path(__file__)
     .resolve()
@@ -23,9 +27,9 @@ PUBLICATION_DIR = (
 )
 
 
-# -------------------------------------------------------------------
+# ===================================================================
 # Source files
-# -------------------------------------------------------------------
+# ===================================================================
 
 FORECASTING_COMPARISON_PATH = (
     RESULTS_DIR
@@ -52,10 +56,25 @@ ROBUSTNESS_SCENARIO_EFFECTS_PATH = (
     / "robustness_scenario_effects.csv"
 )
 
+FIVE_AGENT_COMPARISON_SUMMARY_PATH = (
+    RESULTS_DIR
+    / "five_agent_comparison_summary.csv"
+)
 
-# -------------------------------------------------------------------
-# Publication outputs
-# -------------------------------------------------------------------
+FIVE_AGENT_COMPARISON_SCENARIOS_PATH = (
+    RESULTS_DIR
+    / "five_agent_comparison_scenarios.csv"
+)
+
+TOPOLOGY_RESILIENCE_SUMMARY_PATH = (
+    RESULTS_DIR
+    / "topology_resilience_summary.csv"
+)
+
+
+# ===================================================================
+# Publication output files
+# ===================================================================
 
 TABLE1_PATH = (
     PUBLICATION_DIR
@@ -77,11 +96,30 @@ TABLE4_PATH = (
     / "table4_matched_architecture_effects.csv"
 )
 
+TABLE5_PATH = (
+    PUBLICATION_DIR
+    / "table5_five_agent_architecture_comparison.csv"
+)
+
+TABLE6_PATH = (
+    PUBLICATION_DIR
+    / "table6_topology_resilience.csv"
+)
+
 TABLES1_PATH = (
     PUBLICATION_DIR
     / "tableS1_resilience_scenario_effects.csv"
 )
 
+TABLES2_PATH = (
+    PUBLICATION_DIR
+    / "tableS2_five_agent_scenario_conformance.csv"
+)
+
+
+# ===================================================================
+# Labels
+# ===================================================================
 
 CONFIGURATION_LABELS = {
     "FULL_SYSTEM":
@@ -101,6 +139,24 @@ CONFIGURATION_LABELS = {
 }
 
 
+FIVE_AGENT_CONFIGURATION_LABELS = {
+    "FULL_FIVE_AGENT":
+        "Full five-agent system",
+
+    "NO_PRICING":
+        "No pricing agent",
+
+    "NO_CUSTOMER":
+        "No customer agent",
+
+    "THREE_AGENT_CORE":
+        "Three-agent core",
+
+    "SINGLE_AGENT":
+        "Single-agent baseline",
+}
+
+
 SCENARIO_LABELS = {
     "NORMAL_DEMAND":
         "Normal demand",
@@ -116,109 +172,81 @@ SCENARIO_LABELS = {
 
     "SEVERE_SHORTAGE":
         "Severe shortage",
+
+    "STOCKOUT":
+        "Stockout",
 }
 
 
-MODEL_LABELS = {
-    "NAIVE":
-        "Naive",
+TOPOLOGY_LABELS = {
+    "THREE_AGENT_CORE":
+        "Three-agent MAS",
 
-    "MOVING_AVERAGE":
-        "Moving average",
-
-    "SEASONAL_NAIVE":
-        "Seasonal naive",
-
-    "RANDOM_FOREST":
-        "Random forest",
+    "SINGLE_AGENT":
+        "Single-agent",
 }
 
 
-METRIC_LABELS = {
-    "operational_completion":
-        "Operational completion",
+FAILURE_LABELS = {
+    "NONE":
+        "None",
 
-    "unrecovered_failure":
-        "Unrecovered failure",
+    "DEMAND":
+        "Demand",
 
-    "coordination":
-        "Coordination",
+    "INVENTORY":
+        "Inventory",
 
-    "governance_coverage":
-        "Governance coverage",
-
-    "governance_compliance":
-        "Governance compliance",
-
-    "governance_violation":
-        "Governance violation",
-
-    "recovery":
-        "Recovery",
+    "PROCUREMENT":
+        "Procurement",
 }
 
+
+# ===================================================================
+# Helpers
+# ===================================================================
 
 def require_file(
     path: Path,
 ) -> None:
     """
-    Fail clearly when an expected source result
-    file is missing.
+    Fail clearly if an expected experimental result
+    file is unavailable.
     """
 
     if not path.exists():
         raise FileNotFoundError(
-            f"Required result file not found: "
-            f"{path}"
+            f"Required file not found: {path}"
         )
 
 
-def round_columns(
+def save_table(
     dataframe: pd.DataFrame,
-    columns: list[str],
-    digits: int = 2,
-) -> pd.DataFrame:
+    path: Path,
+) -> None:
     """
-    Round selected numeric columns when present.
-    """
-
-    dataframe = dataframe.copy()
-
-    for column in columns:
-
-        if column in dataframe.columns:
-
-            dataframe[column] = (
-                dataframe[column]
-                .round(digits)
-            )
-
-    return dataframe
-
-
-def format_ci(
-    lower: float,
-    upper: float,
-) -> str:
-    """
-    Format a confidence interval for publication.
+    Save a publication table as CSV.
     """
 
-    if (
-        pd.isna(lower)
-        or pd.isna(upper)
-    ):
-        return ""
+    path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
 
-    return (
-        f"[{lower:.2f}, {upper:.2f}]"
+    dataframe.to_csv(
+        path,
+        index=False,
     )
 
 
+# ===================================================================
+# Table 1
+# ===================================================================
+
 def generate_forecasting_table() -> pd.DataFrame:
     """
-    Table 1:
-    Overall forecasting performance by model.
+    Table 1 — Aggregate forecasting performance
+    across SKUs for each forecasting model.
     """
 
     require_file(
@@ -229,87 +257,119 @@ def generate_forecasting_table() -> pd.DataFrame:
         FORECASTING_COMPARISON_PATH
     )
 
-    required_columns = {
-        "model",
-        "mae",
-        "rmse",
-        "mape",
+    column_map = {
+        "model": "Model",
+        "Model": "Model",
+
+        "mae": "MAE",
+        "MAE": "MAE",
+
+        "rmse": "RMSE",
+        "RMSE": "RMSE",
+
+        "mape": "MAPE",
+        "MAPE": "MAPE",
     }
 
-    missing = (
-        required_columns
-        - set(
-            dataframe.columns
-        )
+    dataframe = dataframe.rename(
+        columns=column_map
     )
+
+    required = [
+        "Model",
+        "MAE",
+        "RMSE",
+        "MAPE",
+    ]
+
+    missing = [
+        column
+        for column in required
+        if column not in dataframe.columns
+    ]
 
     if missing:
         raise ValueError(
-            "Forecasting comparison file is "
-            "missing columns: "
-            + ", ".join(
-                sorted(missing)
-            )
+            "Forecasting comparison file is missing "
+            f"columns: {missing}"
         )
 
-    table = (
+    # ---------------------------------------------------------
+    # Aggregate SKU-level forecasting metrics by model.
+    # ---------------------------------------------------------
+
+    output = (
         dataframe
         .groupby(
-            "model",
+            "Model",
             as_index=False,
         )
         .agg(
             MAE=(
-                "mae",
+                "MAE",
                 "mean",
             ),
             RMSE=(
-                "rmse",
+                "RMSE",
                 "mean",
             ),
             MAPE=(
-                "mape",
+                "MAPE",
                 "mean",
             ),
         )
     )
 
-    table[
+    output[
+        "MAE"
+    ] = output[
+        "MAE"
+    ].round(2)
+
+    output[
+        "RMSE"
+    ] = output[
+        "RMSE"
+    ].round(2)
+
+    output[
+        "MAPE"
+    ] = output[
+        "MAPE"
+    ].round(2)
+
+    model_labels = {
+        "SEASONAL_NAIVE":
+            "Seasonal naive",
+
+        "RANDOM_FOREST":
+            "Random forest",
+
+        "MOVING_AVERAGE":
+            "Moving average",
+
+        "NAIVE":
+            "Naive",
+    }
+
+    output[
         "Model"
     ] = (
-        table[
-            "model"
+        output[
+            "Model"
         ]
         .map(
-            MODEL_LABELS
+            model_labels
         )
         .fillna(
-            table[
-                "model"
+            output[
+                "Model"
             ]
         )
     )
 
-    table = table[
-        [
-            "Model",
-            "MAE",
-            "RMSE",
-            "MAPE",
-        ]
-    ]
-
-    table = round_columns(
-        table,
-        [
-            "MAE",
-            "RMSE",
-            "MAPE",
-        ],
-    )
-
-    table = (
-        table
+    output = (
+        output
         .sort_values(
             "MAE"
         )
@@ -318,13 +378,15 @@ def generate_forecasting_table() -> pd.DataFrame:
         )
     )
 
-    return table
+    return output
 
+# ===================================================================
+# Table 2
+# ===================================================================
 
 def generate_operational_ablation_table() -> pd.DataFrame:
     """
-    Table 2:
-    Configuration-level operational ablation results.
+    Table 2 — Deterministic operational ablation.
     """
 
     require_file(
@@ -335,127 +397,105 @@ def generate_operational_ablation_table() -> pd.DataFrame:
         OPERATIONAL_METRICS_PATH
     )
 
-    required_columns = {
-        "configuration",
-        "observations",
-        "nominal_success_rate",
-        "operational_completion_rate",
-        "failure_rate",
-        "order_decision_rate",
-        "coordination_rate",
-        "governance_compliance_rate",
-        "recovery_rate",
-    }
+    order = [
+        "FULL_SYSTEM",
+        "NO_COORDINATION",
+        "NO_GOVERNANCE",
+        "NO_RESILIENCE",
+        "SINGLE_AGENT",
+    ]
 
-    missing = (
-        required_columns
-        - set(
-            dataframe.columns
-        )
-    )
-
-    if missing:
-        raise ValueError(
-            "Operational metrics file is "
-            "missing columns: "
-            + ", ".join(
-                sorted(missing)
-            )
-        )
-
-    table = dataframe[
-        [
-            "configuration",
-            "observations",
-            "nominal_success_rate",
-            "operational_completion_rate",
-            "failure_rate",
-            "order_decision_rate",
-            "coordination_rate",
-            "governance_compliance_rate",
-            "recovery_rate",
-        ]
-    ].copy()
-
-    table[
-        "Configuration"
-    ] = (
-        table[
+    dataframe[
+        "configuration"
+    ] = pd.Categorical(
+        dataframe[
             "configuration"
-        ]
-        .map(
-            CONFIGURATION_LABELS
+        ],
+        categories=order,
+        ordered=True,
+    )
+
+    dataframe = (
+        dataframe
+        .sort_values(
+            "configuration"
         )
-        .fillna(
-            table[
-                "configuration"
-            ]
+        .reset_index(
+            drop=True
         )
     )
 
-    table = table.rename(
-        columns={
-            "observations":
-                "N",
+    output = pd.DataFrame(
+        {
+            "Configuration":
+                dataframe[
+                    "configuration"
+                ]
+                .astype(str)
+                .map(
+                    CONFIGURATION_LABELS
+                ),
 
-            "nominal_success_rate":
-                "Nominal success (%)",
+            "N":
+                dataframe[
+                    "observations"
+                ]
+                .astype(int),
 
-            "operational_completion_rate":
-                "Operational completion (%)",
+            "Nominal success (%)":
+                dataframe[
+                    "nominal_success_rate"
+                ]
+                .round(1),
 
-            "failure_rate":
-                "Failure (%)",
+            "Operational completion (%)":
+                dataframe[
+                    "operational_completion_rate"
+                ]
+                .round(1),
 
-            "order_decision_rate":
-                "Order decision (%)",
+            "Failure (%)":
+                dataframe[
+                    "failure_rate"
+                ]
+                .round(1),
 
-            "coordination_rate":
-                "Coordination (%)",
+            "Order decision (%)":
+                dataframe[
+                    "order_decision_rate"
+                ]
+                .round(1),
 
-            "governance_compliance_rate":
-                "Governance compliance (%)",
+            "Coordination (%)":
+                dataframe[
+                    "coordination_rate"
+                ]
+                .round(1),
 
-            "recovery_rate":
-                "Recovery (%)",
+            "Governance compliance (%)":
+                dataframe[
+                    "governance_compliance_rate"
+                ]
+                .round(1),
+
+            "Recovery (%)":
+                dataframe[
+                    "recovery_rate"
+                ]
+                .round(1),
         }
     )
 
-    table = table[
-        [
-            "Configuration",
-            "N",
-            "Nominal success (%)",
-            "Operational completion (%)",
-            "Failure (%)",
-            "Order decision (%)",
-            "Coordination (%)",
-            "Governance compliance (%)",
-            "Recovery (%)",
-        ]
-    ]
+    return output
 
-    table = round_columns(
-        table,
-        [
-            "Nominal success (%)",
-            "Operational completion (%)",
-            "Failure (%)",
-            "Order decision (%)",
-            "Coordination (%)",
-            "Governance compliance (%)",
-            "Recovery (%)",
-        ],
-    )
 
-    return table
-
+# ===================================================================
+# Table 3
+# ===================================================================
 
 def generate_robustness_scenario_table() -> pd.DataFrame:
     """
-    Table 3:
-    Stochastic robustness results by scenario
-    and architecture.
+    Table 3 — Stochastic robustness by scenario.
     """
 
     require_file(
@@ -466,122 +506,117 @@ def generate_robustness_scenario_table() -> pd.DataFrame:
         ROBUSTNESS_SUMMARY_PATH
     )
 
-    required_columns = {
-        "configuration",
-        "scenario",
-        "observations",
-        "operational_completion_rate",
-        "failure_rate",
-        "failure_incidence_rate",
-        "governance_violation_rate",
-        "recovery_rate",
-    }
+    configuration_order = [
+        "FULL_SYSTEM",
+        "NO_COORDINATION",
+        "NO_GOVERNANCE",
+        "NO_RESILIENCE",
+        "SINGLE_AGENT",
+    ]
 
-    missing = (
-        required_columns
-        - set(
-            dataframe.columns
-        )
-    )
+    scenario_order = [
+        "NORMAL_DEMAND",
+        "DEMAND_SPIKE",
+        "DEMAND_DROP",
+        "STOCK_SHORTAGE",
+        "SEVERE_SHORTAGE",
+    ]
 
-    if missing:
-        raise ValueError(
-            "Robustness summary file is "
-            "missing columns: "
-            + ", ".join(
-                sorted(missing)
-            )
-        )
-
-    table = dataframe[
-        [
-            "configuration",
-            "scenario",
-            "observations",
-            "operational_completion_rate",
-            "failure_rate",
-            "failure_incidence_rate",
-            "governance_violation_rate",
-            "recovery_rate",
-        ]
-    ].copy()
-
-    table[
-        "Configuration"
-    ] = (
-        table[
+    dataframe[
+        "configuration"
+    ] = pd.Categorical(
+        dataframe[
             "configuration"
-        ]
-        .map(
-            CONFIGURATION_LABELS
-        )
+        ],
+        categories=configuration_order,
+        ordered=True,
     )
 
-    table[
-        "Scenario"
-    ] = (
-        table[
+    dataframe[
+        "scenario"
+    ] = pd.Categorical(
+        dataframe[
             "scenario"
-        ]
-        .map(
-            SCENARIO_LABELS
+        ],
+        categories=scenario_order,
+        ordered=True,
+    )
+
+    dataframe = (
+        dataframe
+        .sort_values(
+            [
+                "configuration",
+                "scenario",
+            ]
+        )
+        .reset_index(
+            drop=True
         )
     )
 
-    table = table.rename(
-        columns={
-            "observations":
-                "N",
+    output = pd.DataFrame(
+        {
+            "Configuration":
+                dataframe[
+                    "configuration"
+                ]
+                .astype(str)
+                .map(
+                    CONFIGURATION_LABELS
+                ),
 
-            "operational_completion_rate":
-                "Operational completion (%)",
+            "Scenario":
+                dataframe[
+                    "scenario"
+                ]
+                .astype(str)
+                .map(
+                    SCENARIO_LABELS
+                ),
 
-            "failure_rate":
-                "Failure (%)",
+            "N":
+                dataframe[
+                    "observations"
+                ]
+                .astype(int),
 
-            "failure_incidence_rate":
-                "Failure incidence (%)",
+            "Completion (%)":
+                dataframe[
+                    "operational_completion_rate"
+                ]
+                .round(1),
 
-            "governance_violation_rate":
-                "Governance violation (%)",
+            "Failure (%)":
+                dataframe[
+                    "failure_rate"
+                ]
+                .round(1),
 
-            "recovery_rate":
-                "Recovery (%)",
+            "Gov. violation (%)":
+                dataframe[
+                    "governance_violation_rate"
+                ]
+                .round(1),
+
+            "Recovery (%)":
+                dataframe[
+                    "recovery_rate"
+                ]
+                .round(1),
         }
     )
 
-    table = table[
-        [
-            "Configuration",
-            "Scenario",
-            "N",
-            "Operational completion (%)",
-            "Failure (%)",
-            "Failure incidence (%)",
-            "Governance violation (%)",
-            "Recovery (%)",
-        ]
-    ]
+    return output
 
-    table = round_columns(
-        table,
-        [
-            "Operational completion (%)",
-            "Failure (%)",
-            "Failure incidence (%)",
-            "Governance violation (%)",
-            "Recovery (%)",
-        ],
-    )
 
-    return table
-
+# ===================================================================
+# Table 4
+# ===================================================================
 
 def generate_matched_effects_table() -> pd.DataFrame:
     """
-    Table 4:
-    Principal matched architecture effects with
-    bootstrap confidence intervals.
+    Table 4 — Selected matched architecture effects.
     """
 
     require_file(
@@ -592,7 +627,7 @@ def generate_matched_effects_table() -> pd.DataFrame:
         ROBUSTNESS_EFFECTS_PATH
     )
 
-    principal_effects = [
+    selected = [
         (
             "NO_COORDINATION",
             "coordination",
@@ -639,14 +674,34 @@ def generate_matched_effects_table() -> pd.DataFrame:
         ),
     ]
 
-    records = []
+    outcome_labels = {
+        "coordination":
+            "Coordination",
+
+        "governance_compliance":
+            "Governance compliance",
+
+        "governance_violation":
+            "Governance violation",
+
+        "operational_completion":
+            "Operational completion",
+
+        "unrecovered_failure":
+            "Unrecovered failure",
+
+        "recovery":
+            "Recovery",
+    }
+
+    rows: list[dict] = []
 
     for (
         configuration,
         metric,
-    ) in principal_effects:
+    ) in selected:
 
-        rows = dataframe[
+        match = dataframe[
             (
                 dataframe[
                     "configuration"
@@ -662,12 +717,12 @@ def generate_matched_effects_table() -> pd.DataFrame:
             )
         ]
 
-        if rows.empty:
+        if match.empty:
             continue
 
-        row = rows.iloc[0]
+        row = match.iloc[0]
 
-        records.append(
+        rows.append(
             {
                 "Configuration":
                     CONFIGURATION_LABELS[
@@ -675,7 +730,7 @@ def generate_matched_effects_table() -> pd.DataFrame:
                     ],
 
                 "Outcome":
-                    METRIC_LABELS[
+                    outcome_labels[
                         metric
                     ],
 
@@ -687,28 +742,41 @@ def generate_matched_effects_table() -> pd.DataFrame:
                     ),
 
                 "Full system (%)":
-                    row[
-                        "full_system_rate"
-                    ],
+                    round(
+                        float(
+                            row[
+                                "full_system_rate"
+                            ]
+                        ),
+                        2,
+                    ),
 
                 "Ablated system (%)":
-                    row[
-                        "ablated_rate"
-                    ],
+                    round(
+                        float(
+                            row[
+                                "ablated_rate"
+                            ]
+                        ),
+                        2,
+                    ),
 
                 "Architecture advantage (pp)":
-                    row[
-                        "architecture_advantage_pp"
-                    ],
+                    round(
+                        float(
+                            row[
+                                "architecture_advantage_pp"
+                            ]
+                        ),
+                        2,
+                    ),
 
                 "95% CI":
-                    format_ci(
-                        row[
-                            "ci_lower_pp"
-                        ],
-                        row[
-                            "ci_upper_pp"
-                        ],
+                    (
+                        "["
+                        f"{float(row['ci_lower_pp']):.2f}, "
+                        f"{float(row['ci_upper_pp']):.2f}"
+                        "]"
                     ),
 
                 "Affected pairs":
@@ -720,27 +788,19 @@ def generate_matched_effects_table() -> pd.DataFrame:
             }
         )
 
-    table = pd.DataFrame(
-        records
+    return pd.DataFrame(
+        rows
     )
 
-    table = round_columns(
-        table,
-        [
-            "Full system (%)",
-            "Ablated system (%)",
-            "Architecture advantage (pp)",
-        ],
-    )
 
-    return table
-
+# ===================================================================
+# Supplementary Table S1
+# ===================================================================
 
 def generate_resilience_supplementary_table() -> pd.DataFrame:
     """
-    Supplementary Table S1:
-    Scenario-specific operational completion effect
-    of removing resilience.
+    Supplementary Table S1 — Resilience effects
+    by scenario.
     """
 
     require_file(
@@ -751,7 +811,7 @@ def generate_resilience_supplementary_table() -> pd.DataFrame:
         ROBUSTNESS_SCENARIO_EFFECTS_PATH
     )
 
-    table = dataframe[
+    dataframe = dataframe[
         (
             dataframe[
                 "configuration"
@@ -767,129 +827,487 @@ def generate_resilience_supplementary_table() -> pd.DataFrame:
         )
     ].copy()
 
-    table[
-        "Scenario"
-    ] = (
-        table[
-            "scenario"
-        ]
-        .map(
-            SCENARIO_LABELS
-        )
-    )
-
-    table[
-        "95% CI"
-    ] = table.apply(
-        lambda row:
-            format_ci(
-                row[
-                    "ci_lower_pp"
-                ],
-                row[
-                    "ci_upper_pp"
-                ],
-            ),
-        axis=1,
-    )
-
-    table = table.rename(
-        columns={
-            "n_pairs":
-                "Matched pairs",
-
-            "full_system_rate":
-                "Full system (%)",
-
-            "ablated_rate":
-                "No resilience (%)",
-
-            "architecture_advantage_pp":
-                "Resilience advantage (pp)",
-
-            "affected_pairs":
-                "Affected pairs",
-        }
-    )
-
-    table = table[
-        [
-            "Scenario",
-            "Matched pairs",
-            "Full system (%)",
-            "No resilience (%)",
-            "Resilience advantage (pp)",
-            "95% CI",
-            "Affected pairs",
-        ]
-    ]
-
-    table = round_columns(
-        table,
-        [
-            "Full system (%)",
-            "No resilience (%)",
-            "Resilience advantage (pp)",
-        ],
-    )
-
     scenario_order = [
-        "Demand drop",
-        "Normal demand",
-        "Demand spike",
-        "Stock shortage",
-        "Severe shortage",
+        "DEMAND_DROP",
+        "NORMAL_DEMAND",
+        "DEMAND_SPIKE",
+        "STOCK_SHORTAGE",
+        "SEVERE_SHORTAGE",
     ]
 
-    table[
-        "Scenario"
+    dataframe[
+        "scenario"
     ] = pd.Categorical(
-        table[
-            "Scenario"
+        dataframe[
+            "scenario"
         ],
-        categories=(
-            scenario_order
-        ),
+        categories=scenario_order,
         ordered=True,
     )
 
-    table = (
-        table
+    dataframe = (
+        dataframe
         .sort_values(
-            "Scenario"
+            "scenario"
         )
         .reset_index(
             drop=True
         )
     )
 
-    table[
-        "Scenario"
-    ] = (
-        table[
-            "Scenario"
-        ]
-        .astype(str)
+    output = pd.DataFrame(
+        {
+            "Scenario":
+                dataframe[
+                    "scenario"
+                ]
+                .astype(str)
+                .map(
+                    SCENARIO_LABELS
+                ),
+
+            "Matched pairs":
+                dataframe[
+                    "n_pairs"
+                ]
+                .astype(int),
+
+            "Full system (%)":
+                dataframe[
+                    "full_system_rate"
+                ]
+                .round(1),
+
+            "No resilience (%)":
+                dataframe[
+                    "ablated_rate"
+                ]
+                .round(1),
+
+            "Resilience advantage (pp)":
+                dataframe[
+                    "architecture_advantage_pp"
+                ]
+                .round(1),
+
+            "95% CI":
+                dataframe.apply(
+                    lambda row:
+                    (
+                        "["
+                        f"{float(row['ci_lower_pp']):.2f}, "
+                        f"{float(row['ci_upper_pp']):.2f}"
+                        "]"
+                    ),
+                    axis=1,
+                ),
+
+            "Affected pairs":
+                dataframe[
+                    "affected_pairs"
+                ]
+                .astype(int),
+        }
     )
 
-    return table
+    return output
 
 
-def save_table(
-    dataframe: pd.DataFrame,
-    path: Path,
-) -> None:
+# ===================================================================
+# Table 5
+# ===================================================================
 
-    path.parent.mkdir(
-        parents=True,
-        exist_ok=True,
+def generate_five_agent_architecture_table() -> pd.DataFrame:
+    """
+    Table 5 — Five-agent architecture comparison.
+    """
+
+    require_file(
+        FIVE_AGENT_COMPARISON_SUMMARY_PATH
     )
 
-    dataframe.to_csv(
-        path,
-        index=False,
+    dataframe = pd.read_csv(
+        FIVE_AGENT_COMPARISON_SUMMARY_PATH
     )
 
+    order = [
+        "FULL_FIVE_AGENT",
+        "NO_PRICING",
+        "NO_CUSTOMER",
+        "THREE_AGENT_CORE",
+        "SINGLE_AGENT",
+    ]
+
+    dataframe[
+        "configuration"
+    ] = pd.Categorical(
+        dataframe[
+            "configuration"
+        ],
+        categories=order,
+        ordered=True,
+    )
+
+    dataframe = (
+        dataframe
+        .sort_values(
+            "configuration"
+        )
+        .reset_index(
+            drop=True
+        )
+    )
+
+    output = pd.DataFrame(
+        {
+            "Configuration":
+                dataframe[
+                    "configuration"
+                ]
+                .astype(str)
+                .map(
+                    FIVE_AGENT_CONFIGURATION_LABELS
+                ),
+
+            "N":
+                dataframe[
+                    "observations"
+                ]
+                .astype(int),
+
+            "Active agents":
+                dataframe[
+                    "active_agents"
+                ]
+                .astype(int),
+
+            "Mean capability conformance (%)":
+                dataframe[
+                    "mean_capability_conformance"
+                ]
+                .round(2),
+
+            "Median capability conformance (%)":
+                dataframe[
+                    "median_capability_conformance"
+                ]
+                .round(2),
+
+            "Full conformance (%)":
+                dataframe[
+                    "full_conformance_rate"
+                ]
+                .round(2),
+
+            "Pricing response (%)":
+                dataframe[
+                    "pricing_response_rate"
+                ]
+                .round(2),
+
+            "Customer response (%)":
+                dataframe[
+                    "customer_response_rate"
+                ]
+                .round(2),
+
+            "Order rate (%)":
+                dataframe[
+                    "order_rate"
+                ]
+                .round(2),
+
+            "Approval rate (%)":
+                dataframe[
+                    "approval_rate"
+                ]
+                .round(2),
+        }
+    )
+
+    return output
+
+
+# ===================================================================
+# Table 6
+# ===================================================================
+
+def generate_topology_resilience_table() -> pd.DataFrame:
+    """
+    Table 6 — Multi-agent versus single-agent
+    topology resilience.
+    """
+
+    require_file(
+        TOPOLOGY_RESILIENCE_SUMMARY_PATH
+    )
+
+    dataframe = pd.read_csv(
+        TOPOLOGY_RESILIENCE_SUMMARY_PATH
+    )
+
+    topology_order = [
+        "THREE_AGENT_CORE",
+        "SINGLE_AGENT",
+    ]
+
+    failure_order = [
+        "NONE",
+        "DEMAND",
+        "INVENTORY",
+        "PROCUREMENT",
+    ]
+
+    dataframe[
+        "topology"
+    ] = pd.Categorical(
+        dataframe[
+            "topology"
+        ],
+        categories=topology_order,
+        ordered=True,
+    )
+
+    dataframe[
+        "failure_stage"
+    ] = pd.Categorical(
+        dataframe[
+            "failure_stage"
+        ],
+        categories=failure_order,
+        ordered=True,
+    )
+
+    dataframe = (
+        dataframe
+        .sort_values(
+            [
+                "failure_stage",
+                "topology",
+            ]
+        )
+        .reset_index(
+            drop=True
+        )
+    )
+
+    output = pd.DataFrame(
+        {
+            "Topology":
+                dataframe[
+                    "topology"
+                ]
+                .astype(str)
+                .map(
+                    TOPOLOGY_LABELS
+                ),
+
+            "Failure stage":
+                dataframe[
+                    "failure_stage"
+                ]
+                .astype(str)
+                .map(
+                    FAILURE_LABELS
+                ),
+
+            "N":
+                dataframe[
+                    "observations"
+                ]
+                .astype(int),
+
+            "Completion (%)":
+                dataframe[
+                    "completion_rate"
+                ]
+                .round(1),
+
+            "Recovery (%)":
+                dataframe[
+                    "recovery_rate"
+                ]
+                .round(1),
+
+            "Mean stage executions":
+                dataframe[
+                    "mean_stage_executions"
+                ]
+                .round(1),
+
+            "Repeated executions":
+                dataframe[
+                    "mean_repeated_stage_executions"
+                ]
+                .round(1),
+
+            "Restart scope":
+                dataframe[
+                    "mean_restart_scope"
+                ]
+                .round(1),
+
+            "Recovery attempts":
+                dataframe[
+                    "mean_recovery_attempts"
+                ]
+                .round(1),
+        }
+    )
+
+    return output
+
+
+# ===================================================================
+# Supplementary Table S2
+# ===================================================================
+
+def generate_five_agent_supplementary_table() -> pd.DataFrame:
+    """
+    Supplementary Table S2 — Scenario-specific
+    five-agent capability conformance.
+    """
+
+    require_file(
+        FIVE_AGENT_COMPARISON_SCENARIOS_PATH
+    )
+
+    dataframe = pd.read_csv(
+        FIVE_AGENT_COMPARISON_SCENARIOS_PATH
+    )
+
+    configuration_order = [
+        "FULL_FIVE_AGENT",
+        "NO_PRICING",
+        "NO_CUSTOMER",
+        "THREE_AGENT_CORE",
+        "SINGLE_AGENT",
+    ]
+
+    scenario_order = [
+        "NORMAL_DEMAND",
+        "DEMAND_SPIKE",
+        "DEMAND_DROP",
+        "STOCK_SHORTAGE",
+        "SEVERE_SHORTAGE",
+        "STOCKOUT",
+    ]
+
+    dataframe[
+        "configuration"
+    ] = pd.Categorical(
+        dataframe[
+            "configuration"
+        ],
+        categories=configuration_order,
+        ordered=True,
+    )
+
+    dataframe[
+        "scenario"
+    ] = pd.Categorical(
+        dataframe[
+            "scenario"
+        ],
+        categories=scenario_order,
+        ordered=True,
+    )
+
+    dataframe = (
+        dataframe
+        .sort_values(
+            [
+                "configuration",
+                "scenario",
+            ]
+        )
+        .reset_index(
+            drop=True
+        )
+    )
+
+    output = pd.DataFrame(
+        {
+            "Configuration":
+                dataframe[
+                    "configuration"
+                ]
+                .astype(str)
+                .map(
+                    FIVE_AGENT_CONFIGURATION_LABELS
+                ),
+
+            "Scenario":
+                dataframe[
+                    "scenario"
+                ]
+                .astype(str)
+                .map(
+                    SCENARIO_LABELS
+                ),
+
+            "N":
+                dataframe[
+                    "observations"
+                ]
+                .astype(int),
+
+            "Mean capability conformance (%)":
+                dataframe[
+                    "mean_capability_conformance"
+                ]
+                .round(2),
+
+            "Full conformance (%)":
+                dataframe[
+                    "full_conformance_rate"
+                ]
+                .round(2),
+
+            "Orders":
+                dataframe[
+                    "orders"
+                ]
+                .astype(int),
+
+            "Price increases":
+                dataframe[
+                    "price_increases"
+                ]
+                .astype(int),
+
+            "Price reductions":
+                dataframe[
+                    "price_reductions"
+                ]
+                .astype(int),
+
+            "Promotions":
+                dataframe[
+                    "promotions"
+                ]
+                .astype(int),
+
+            "Back-in-stock alerts":
+                dataframe[
+                    "back_in_stock_alerts"
+                ]
+                .astype(int),
+
+            "Substitutes":
+                dataframe[
+                    "substitutes"
+                ]
+                .astype(int),
+        }
+    )
+
+    return output
+
+
+# ===================================================================
+# Main
+# ===================================================================
 
 def main() -> None:
 
@@ -975,6 +1393,40 @@ def main() -> None:
     )
 
     print(
+        "\nGenerating Table 5..."
+    )
+
+    table5 = (
+        generate_five_agent_architecture_table()
+    )
+
+    save_table(
+        table5,
+        TABLE5_PATH,
+    )
+
+    print(
+        f"  ✓ {TABLE5_PATH.name}"
+    )
+
+    print(
+        "\nGenerating Table 6..."
+    )
+
+    table6 = (
+        generate_topology_resilience_table()
+    )
+
+    save_table(
+        table6,
+        TABLE6_PATH,
+    )
+
+    print(
+        f"  ✓ {TABLE6_PATH.name}"
+    )
+
+    print(
         "\nGenerating Supplementary Table S1..."
     )
 
@@ -989,6 +1441,23 @@ def main() -> None:
 
     print(
         f"  ✓ {TABLES1_PATH.name}"
+    )
+
+    print(
+        "\nGenerating Supplementary Table S2..."
+    )
+
+    table_s2 = (
+        generate_five_agent_supplementary_table()
+    )
+
+    save_table(
+        table_s2,
+        TABLES2_PATH,
+    )
+
+    print(
+        f"  ✓ {TABLES2_PATH.name}"
     )
 
     print(
@@ -1017,6 +1486,26 @@ def main() -> None:
 
     print(
         table4.to_string(
+            index=False
+        )
+    )
+
+    print(
+        "\nTABLE 5 — FIVE-AGENT ARCHITECTURE COMPARISON"
+    )
+
+    print(
+        table5.to_string(
+            index=False
+        )
+    )
+
+    print(
+        "\nTABLE 6 — TOPOLOGY RESILIENCE"
+    )
+
+    print(
+        table6.to_string(
             index=False
         )
     )

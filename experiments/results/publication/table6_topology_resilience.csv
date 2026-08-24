@@ -1,0 +1,9 @@
+Topology,Failure stage,N,Completion (%),Recovery (%),Mean stage executions,Repeated executions,Restart scope,Recovery attempts
+Three-agent MAS,None,6000,100.0,0.0,3.0,0.0,0.0,0.0
+Single-agent,None,6000,100.0,0.0,3.0,0.0,0.0,0.0
+Three-agent MAS,Demand,6000,100.0,100.0,4.0,3.0,3.0,1.0
+Single-agent,Demand,6000,100.0,100.0,4.0,3.0,3.0,1.0
+Three-agent MAS,Inventory,6000,100.0,100.0,4.0,2.0,2.0,1.0
+Single-agent,Inventory,6000,100.0,100.0,5.0,3.0,3.0,1.0
+Three-agent MAS,Procurement,6000,100.0,100.0,4.0,1.0,1.0,1.0
+Single-agent,Procurement,6000,100.0,100.0,6.0,3.0,3.0,1.0
