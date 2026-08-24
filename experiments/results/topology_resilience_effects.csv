@@ -1,0 +1,5 @@
+failure_stage,matched_pairs,mean_stage_execution_saving,median_stage_execution_saving,mean_restart_scope_reduction,mean_repeated_execution_saving,mas_advantage_rate
+NONE,6000,0.0,0.0,0.0,0.0,0.0
+DEMAND,6000,0.0,0.0,0.0,0.0,0.0
+INVENTORY,6000,1.0,1.0,1.0,1.0,100.0
+PROCUREMENT,6000,2.0,2.0,2.0,2.0,100.0
