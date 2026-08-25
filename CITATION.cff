@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "Experimental Evaluation of a Governed Multi-Agent Architecture for Integrated Retail Operations"
+type: software
+authors:
+  - family-names: "Olujimi"
+    given-names: "Peter"
+year-released: 2026
+repository-code: "TO_BE_ADDED_AFTER_GITHUB_PUSH"
