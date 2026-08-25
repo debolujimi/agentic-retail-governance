@@ -6,4 +6,5 @@ authors:
   - family-names: "Olujimi"
     given-names: "Peter"
 year-released: 2026
-repository-code: "TO_BE_ADDED_AFTER_GITHUB_PUSH"
+license: MIT
+repository-code: "https://github.com/debolujimi/agentic-retail"
