@@ -6,7 +6,10 @@ from src.data.path_resolver import DatasetPathResolver
 def test_project_root_is_correct():
     resolver = DatasetPathResolver()
 
-    assert resolver.project_root.name == "agentic_retail"
+    assert resolver.project_root.exists()
+    assert resolver.project_root.is_dir()
+    assert (resolver.project_root / "src").exists()
+    assert (resolver.project_root / "tests").exists()
 
 
 def test_dataset_paths_are_correct():
