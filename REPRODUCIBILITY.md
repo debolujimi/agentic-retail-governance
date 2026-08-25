@@ -1,12 +1,12 @@
-# Reproducibility Guide
+﻿# Reproducibility Guide
 
 This document provides instructions for reproducing the computational experiments, evaluation outputs, publication tables, figures, and automated tests associated with this repository.
 
 ## 1. Repository
 
-**Project:** Agentic Retail  
-**Associated manuscript:** *Experimental Evaluation of a Governed Multi-Agent Architecture for Integrated Retail Operations*  
-**Repository:** https://github.com/debolujimi/agentic-retail  
+**Project:** Agentic Retail
+**Associated manuscript:** *Experimental Evaluation of a Governed Multi-Agent Architecture for Integrated Retail Operations*
+**Repository:** https://github.com/debolujimi/agentic-retail
 **Author:** Peter Olujimi
 
 The repository implements and experimentally evaluates a governed multi-agent architecture for integrated retail operations under controlled experimental conditions.
@@ -362,13 +362,13 @@ The committed experimental outputs are retained to support traceability between:
 
 ```text
 experimental implementation
-        ↓
+        â†“
 raw experimental outputs
-        ↓
+        â†“
 aggregated results
-        ↓
+        â†“
 publication tables and figures
-        ↓
+        â†“
 reported manuscript findings
 ```
 
