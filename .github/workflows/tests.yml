@@ -4,9 +4,11 @@
   push:
     branches:
       - main
+      - research/paper5-enhanced-evaluation
   pull_request:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   test:
