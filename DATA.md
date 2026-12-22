@@ -349,4 +349,3 @@ implementation. International Journal of Forecasting,
 38(4), 1325-1336.
 
 https://doi.org/10.1016/j.ijforecast.2021.07.007
-

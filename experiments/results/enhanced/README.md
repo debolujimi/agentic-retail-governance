@@ -66,3 +66,49 @@ Individual forecast records will be introduced in the
 subsequent enhanced evaluation.
 
 The original v1.0.0 results remain preserved unchanged.
+
+## Enhanced Dual-Dataset Forecasting Evaluation
+
+Both synthetic and M5 datasets were evaluated using
+the matched rolling one-step-ahead protocol.
+
+Each dataset comprises ten time series, with 255 training,
+54 validation and 56 test observations per series.
+
+Each dataset produces 2,240 test forecasts, giving
+4,480 forecast records across the two datasets.
+
+### Comparative MASE Results
+
+| Model | Synthetic | M5 |
+|---|---:|---:|
+| Random Forest | 0.979758 | 0.999622 |
+| Seasonal naive | 1.040151 | 1.037924 |
+| Naive | 2.192510 | 1.095180 |
+| Moving average | 2.340751 | 0.943931 |
+
+Random Forest achieves the lowest mean MASE in the
+synthetic environment, while moving average achieves
+the lowest mean MASE on the selected M5 series.
+
+MASE uses a seven-day historical seasonal-naive scaling
+denominator calculated from pre-test observations.
+
+All ten series in each dataset have defined MASE values.
+
+M5 contains 272 zero-sales observations among the 560
+test observations per model. Positive-sales-only MAPE
+therefore uses 288 observations per model.
+
+The original corrected synthetic MAE, RMSE and MAPE
+results were independently reproduced.
+
+Individual forecasts and validation records are now
+available within the enhanced evaluation pipeline.
+
+M5 observation-level outputs remain local under
+data/processed/m5/forecasting.
+
+The comparative results are descriptive and should not
+be interpreted as statistically significant differences
+or generalisable superiority across retail environments.

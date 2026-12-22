@@ -1,0 +1,24 @@
+{
+  "dataset": "synthetic",
+  "dataset_path": "experiments/data/retail_demand.csv",
+  "dataset_sha256": "db32dc04eb40622c795a4382ef0ae7e827ff7a9d887554570acbf203e73ccd55",
+  "random_seed": 42,
+  "train_ratio": 0.7,
+  "validation_ratio": 0.15,
+  "test_ratio": 0.15,
+  "season_length": 7,
+  "evaluation": "rolling one-step-ahead",
+  "primary_comparison_metric": "mean_mase",
+  "selection_metric": "validation_mae",
+  "validation_tie_breakers": [
+    "validation_rmse",
+    "n_estimators"
+  ],
+  "prediction_count": 2240,
+  "output_checksums": {
+    "forecast_metrics.csv": "34172a3af98c8a5d4793b7d0ad94a965b2d882c66dc45a50bdc25fa144024e5b",
+    "forecast_predictions.csv": "8978cde5aa4c175f365725810ca660c8c778da650109c77b1463b3a36f992cff",
+    "validation_results.csv": "ed21d73d879bae675d1b1cc4e94ff1460c7b6d15934efba97660d569c550b4a5",
+    "forecast_summary.csv": "32fe167433d349f9e156c310f16edfafe635bfa3d694f8287244fc1a357d1c63"
+  }
+}
