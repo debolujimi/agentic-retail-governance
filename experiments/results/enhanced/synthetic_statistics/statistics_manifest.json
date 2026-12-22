@@ -1,0 +1,45 @@
+{
+  "bootstrap_replications": 10000,
+  "bootstrap_seed": 42,
+  "bootstrap_unit": "Complete product series",
+  "dataset": "synthetic",
+  "forecasting_comparisons": "Random Forest against all three fixed baselines",
+  "governance_analysis": "Exact matched contrasts",
+  "hypothesis_tests_performed": false,
+  "interval_level": 0.95,
+  "interval_method": "Exploratory paired percentile bootstrap",
+  "output_checksums": {
+    "forecasting_effects.csv": "e5548004de6ebf736606f5e211fdb9295f51400616aec52b95b073c3fd5cdbed",
+    "forecasting_series_effects.csv": "6028fc0ab6bebbda80c218f697120a734bb9e35a7724df1b57a9147acf9d4fa9",
+    "governance_effects.csv": "634e61441ecd8b4d2085ffee25dd40db00db4ddcfdc28667b36372d461d19a58",
+    "topology_effects.csv": "1fb7f18123f62ebc1c2419e53d189fceac2b2e754fd581ab3150cd25aa6f9f3a"
+  },
+  "output_rows": {
+    "forecasting_effects.csv": 6,
+    "forecasting_series_effects.csv": 60,
+    "governance_effects.csv": 51,
+    "topology_effects.csv": 275
+  },
+  "primary_forecasting_metric": "MASE",
+  "schema_version": 1,
+  "secondary_forecasting_metric": "MAE",
+  "source_manifests": {
+    "forecasting": {
+      "manifest": "experiments/results/enhanced/synthetic_forecasting/forecasting_manifest.json",
+      "sha256": "fd937d9cf829cd5b6899c5b43e59bb8f0bb8dc05628c731c9f34cc864b1cd3a1"
+    },
+    "governance": {
+      "manifest": "experiments/results/enhanced/synthetic_governance/governance_manifest.json",
+      "sha256": "5f7889d2d56711418c9ed7088e47a4f5d6c6b640114fb7e28568b3d9c5b80a78"
+    },
+    "operational_environments": {
+      "manifest": "experiments/results/enhanced/synthetic_operations/environment_manifest.json",
+      "sha256": "dae7b3c9ee88f3a12be57031b2f52f83de692084a3f84aee0ff0d805856bea48"
+    },
+    "topology": {
+      "manifest": "experiments/results/enhanced/synthetic_topology/topology_manifest.json",
+      "sha256": "a7e97e169f6c0c126ade0b6c665d6239f2a98c35cd69a594f486fc7dbe8e1f1d"
+    }
+  },
+  "topology_analysis": "Exact matched factorial contrasts"
+}
