@@ -1,0 +1,60 @@
+{
+  "base_environments": 560,
+  "dataset": "synthetic",
+  "forecast_horizon_days": 1,
+  "history_length": 7,
+  "output_checksums": {
+    "environment_summary.csv": "af27f2a113a100451a363929e15d4fb13e5ed995023716ef46e5a31103a57288",
+    "operational_environments.csv": "56f695319f8bd7c45898b4490fed0a8004d1a615c4641ef3742bb1ba2e0fc75b",
+    "topology_environments.csv": "69ecd606df77bd5c2104693ad691b663b28bd33271f72b9511fdd2d8746d6a44"
+  },
+  "price_source": "Price on forecast-origin date",
+  "scenario_environments": 3360,
+  "scenario_parameters": {
+    "DEMAND_DROP": {
+      "demand_multiplier": 0.6,
+      "stock_multiplier": 4.0
+    },
+    "DEMAND_SPIKE": {
+      "demand_multiplier": 1.5,
+      "stock_multiplier": 2.0
+    },
+    "NORMAL_DEMAND": {
+      "demand_multiplier": 1.0,
+      "stock_multiplier": 5.0
+    },
+    "SEVERE_SHORTAGE": {
+      "demand_multiplier": 1.5,
+      "stock_multiplier": 0.4
+    },
+    "STOCKOUT": {
+      "demand_multiplier": 1.0,
+      "stock_multiplier": 0.0
+    },
+    "STOCK_SHORTAGE": {
+      "demand_multiplier": 1.0,
+      "stock_multiplier": 0.9
+    }
+  },
+  "schema_version": 1,
+  "series": 10,
+  "source_days_per_series": 365,
+  "source_file": "experiments/data/retail_demand.csv",
+  "source_sha256": "db32dc04eb40622c795a4382ef0ae7e827ff7a9d887554570acbf203e73ccd55",
+  "stock_source": "Simulated from unmodified historical mean",
+  "target_sales_used_as_input": false,
+  "test_days": 56,
+  "topology_environments": 480,
+  "topology_test_offsets": [
+    0,
+    8,
+    16,
+    24,
+    32,
+    40,
+    48,
+    49
+  ],
+  "training_days": 255,
+  "validation_days": 54
+}
