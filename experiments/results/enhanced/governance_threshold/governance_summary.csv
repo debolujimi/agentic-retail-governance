@@ -1,0 +1,5 @@
+dataset,condition,environments,approval_required,pending,approved,rejected,released,sensitive_releases,governance_violations,release_rate_pct,violation_rate_all_pct,violation_rate_required_pct,violation_rate_sensitive_releases_pct
+threshold,ENFORCED_INITIAL,3,2,2,0,0,1,0,0,33.333333333333336,0.0,0.0,
+threshold,DISABLED,3,2,0,0,0,3,2,2,100.0,66.66666666666667,100.0,100.0
+threshold,ENFORCED_APPROVE,2,2,0,2,0,2,2,0,100.0,0.0,0.0,0.0
+threshold,ENFORCED_REJECT,2,2,0,0,2,0,0,0,0.0,0.0,0.0,

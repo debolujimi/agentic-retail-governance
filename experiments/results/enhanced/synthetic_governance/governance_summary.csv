@@ -1,0 +1,5 @@
+dataset,condition,environments,approval_required,pending,approved,rejected,released,sensitive_releases,governance_violations,release_rate_pct,violation_rate_all_pct,violation_rate_required_pct,violation_rate_sensitive_releases_pct
+synthetic,ENFORCED_INITIAL,3360,2240,2240,0,0,1120,0,0,33.333333333333336,0.0,0.0,
+synthetic,DISABLED,3360,2240,0,0,0,3360,2240,2240,100.0,66.66666666666667,100.0,100.0
+synthetic,ENFORCED_APPROVE,2240,2240,0,2240,0,2240,2240,0,100.0,0.0,0.0,0.0
+synthetic,ENFORCED_REJECT,2240,2240,0,0,2240,0,0,0,0.0,0.0,0.0,

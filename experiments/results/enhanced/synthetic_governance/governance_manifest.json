@@ -1,0 +1,25 @@
+{
+  "approval_method": "Simulated responses",
+  "approval_threshold": 50.0,
+  "dataset": "synthetic",
+  "environments": 3360,
+  "output_checksums": {
+    "governance_raw.csv": "04c4f6f525d57cd390f459799c3178c7c02c2ca63cd14e2f99849e096c4548a2",
+    "governance_scenarios.csv": "22a5ce0d4c51053286546f1da84f57e2fb36753f6758096ed6c05c0e8eb3a807",
+    "governance_summary.csv": "52e6358ca286d49ea86ec09fdb087a3d594620a909466bc991c57fc277538647"
+  },
+  "result_observations": 11200,
+  "schema_version": 1,
+  "sensitive_environments": 2240,
+  "source": {
+    "checksum_verification": {
+      "environment_summary.csv": "EXACT",
+      "operational_environments.csv": "EXACT",
+      "source": "EXACT",
+      "topology_environments.csv": "EXACT"
+    },
+    "dataset": "synthetic",
+    "environment_manifest_sha256": "dae7b3c9ee88f3a12be57031b2f52f83de692084a3f84aee0ff0d805856bea48",
+    "panel_only": false
+  }
+}

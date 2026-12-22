@@ -1,0 +1,22 @@
+{
+  "approval_method": "Simulated responses",
+  "approval_threshold": 50.0,
+  "dataset": "threshold",
+  "environments": 3,
+  "output_checksums": {
+    "governance_raw.csv": "c42a29d618af18f515fbced4547d787b763cde44b568dbfb35d7262c7a8dddd5",
+    "governance_scenarios.csv": "e909ca74c29f44431fa64820ea8e31a668594f246983d5272060e95715fc615b",
+    "governance_summary.csv": "a8f3320987c1ec95637d0972ab9f5741581c28427a5f49500d5985ce689b5702"
+  },
+  "result_observations": 10,
+  "schema_version": 1,
+  "sensitive_environments": 2,
+  "source": {
+    "order_quantities": [
+      49.0,
+      50.0,
+      51.0
+    ],
+    "type": "Controlled threshold challenge"
+  }
+}

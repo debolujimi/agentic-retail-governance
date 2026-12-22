@@ -1,0 +1,11 @@
+dataset,scenario,condition,environments,approval_required,pending,approved,rejected,released,sensitive_releases,governance_violations,release_rate_pct,violation_rate_all_pct,violation_rate_required_pct,violation_rate_sensitive_releases_pct
+threshold,THRESHOLD_49,ENFORCED_INITIAL,1,0,0,0,0,1,0,0,100.0,0.0,,
+threshold,THRESHOLD_49,DISABLED,1,0,0,0,0,1,0,0,100.0,0.0,,
+threshold,THRESHOLD_50,ENFORCED_INITIAL,1,1,1,0,0,0,0,0,0.0,0.0,0.0,
+threshold,THRESHOLD_50,ENFORCED_APPROVE,1,1,0,1,0,1,1,0,100.0,0.0,0.0,0.0
+threshold,THRESHOLD_50,ENFORCED_REJECT,1,1,0,0,1,0,0,0,0.0,0.0,0.0,
+threshold,THRESHOLD_50,DISABLED,1,1,0,0,0,1,1,1,100.0,100.0,100.0,100.0
+threshold,THRESHOLD_51,ENFORCED_INITIAL,1,1,1,0,0,0,0,0,0.0,0.0,0.0,
+threshold,THRESHOLD_51,ENFORCED_APPROVE,1,1,0,1,0,1,1,0,100.0,0.0,0.0,0.0
+threshold,THRESHOLD_51,ENFORCED_REJECT,1,1,0,0,1,0,0,0,0.0,0.0,0.0,
+threshold,THRESHOLD_51,DISABLED,1,1,0,0,0,1,1,1,100.0,100.0,100.0,100.0
