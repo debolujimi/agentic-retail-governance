@@ -12,6 +12,10 @@ from experiments.runners.run_ml_experiment import (
     run_ml_experiment,
 )
 
+from experiments.runners import (
+    run_forecasting_comparison as comparison,
+)
+
 
 def make_dataset(
     n_skus: int = 2,
@@ -20,27 +24,22 @@ def make_dataset(
 
     rows = []
 
-    for sku_index in range(
-        1,
-        n_skus + 1,
-    ):
+    dates = pd.date_range(
+        start="2026-01-01",
+        periods=n_days,
+        freq="D",
+    )
 
-        for day in range(
-            n_days
-        ):
+    for sku_index in range(1, n_skus + 1):
+
+        for day, date in enumerate(dates):
 
             rows.append(
                 {
                     "sku": f"SKU-{sku_index:03d}",
-                    "date": (
-                        f"2026-01-{day + 1:02d}"
-                        if day < 28
-                        else f"2026-02-{day - 27:02d}"
-                    ),
+                    "date": date,
                     "demand": float(
-                        20
-                        + sku_index
-                        + (day % 7)
+                        20 + sku_index + (day % 7)
                     ),
                 }
             )
@@ -57,11 +56,9 @@ def test_split_uses_train_validation_test():
         for value in range(100)
     ]
 
-    train, validation, test = (
-        _split_demand(
-            demand,
-            config,
-        )
+    train, validation, test = _split_demand(
+        demand,
+        config,
     )
 
     assert len(train) == 70
@@ -106,9 +103,7 @@ def test_ml_experiment_returns_one_result_per_sku():
 
     assert len(results) == 2
 
-    assert set(
-        results["sku"]
-    ) == {
+    assert set(results["sku"]) == {
         "SKU-001",
         "SKU-002",
     }
@@ -121,11 +116,9 @@ def test_ml_experiment_returns_expected_columns():
         n_days=100,
     )
 
-    config = ExperimentConfig()
-
     results = run_ml_experiment(
         dataframe=dataframe,
-        config=config,
+        config=ExperimentConfig(),
     )
 
     expected_columns = {
@@ -152,7 +145,9 @@ def test_ml_experiment_uses_expected_split_sizes():
         n_days=100,
     )
 
-    config = ExperimentConfig()
+    config = ExperimentConfig(
+        forecast_horizon=7,
+    )
 
     results = run_ml_experiment(
         dataframe=dataframe,
@@ -161,20 +156,13 @@ def test_ml_experiment_uses_expected_split_sizes():
 
     row = results.iloc[0]
 
-    assert (
-        row["train_observations"]
-        == 70
-    )
+    assert row["train_observations"] == 70
 
-    assert (
-        row["validation_observations"]
-        == 15
-    )
+    assert row["validation_observations"] == 15
 
-    assert (
-        row["test_observations"]
-        == 7
-    )
+    # Evaluate the full test partition rather than
+    # truncating it to the configured seven-day horizon.
+    assert row["test_observations"] == 15
 
 
 def test_ml_experiment_is_deterministic():
@@ -201,4 +189,61 @@ def test_ml_experiment_is_deterministic():
     pd.testing.assert_frame_equal(
         first,
         second,
+    )
+
+
+def test_ml_and_comparison_random_forest_results_agree(
+    monkeypatch,
+):
+
+    class FakeForecaster:
+
+        def __init__(
+            self,
+            n_estimators,
+            random_state,
+        ):
+            pass
+
+        def fit(self, demand):
+            pass
+
+        def predict_next(self, history):
+            return history[-1]
+
+    monkeypatch.setattr(
+        comparison,
+        "MLForecaster",
+        FakeForecaster,
+    )
+
+    dataframe = make_dataset(
+        n_skus=1,
+        n_days=100,
+    )
+
+    config = ExperimentConfig(
+        random_seed=42,
+    )
+
+    standalone = run_ml_experiment(
+        dataframe=dataframe,
+        config=config,
+    )
+
+    comparison_results = (
+        comparison.run_forecasting_comparison(
+            dataframe=dataframe,
+            config=config,
+        )
+    )
+
+    random_forest = comparison_results[
+        comparison_results["model"] == "RANDOM_FOREST"
+    ].reset_index(drop=True)
+
+    pd.testing.assert_frame_equal(
+        standalone,
+        random_forest,
+        check_dtype=False,
     )

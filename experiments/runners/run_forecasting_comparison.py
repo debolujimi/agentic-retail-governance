@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from experiments.baselines.forecasting import (
@@ -23,107 +25,209 @@ from experiments.models.ml_forecaster import (
 )
 
 
-RANDOM_FOREST_CANDIDATES = (
-    100,
-    200,
-    300,
+RANDOM_FOREST_CANDIDATES = (100, 200, 300)
+
+BASELINE_MODELS = (
+    "NAIVE",
+    "MOVING_AVERAGE",
+    "SEASONAL_NAIVE",
 )
 
 
-def evaluate_random_forest_on_validation(
-    train: list[float],
-    validation: list[float],
-    n_estimators: int,
+def split_demand(
+    demand: list[float],
+    config: ExperimentConfig,
+) -> tuple[list[float], list[float], list[float]]:
+
+    config.validate()
+
+    if len(demand) < 10:
+        raise ValueError("Insufficient demand history.")
+
+    if min(
+        config.train_ratio,
+        config.validation_ratio,
+        config.test_ratio,
+    ) <= 0:
+        raise ValueError(
+            "All dataset split ratios must be positive."
+        )
+
+    train_end = int(
+        len(demand) * config.train_ratio
+    )
+
+    validation_end = train_end + int(
+        len(demand) * config.validation_ratio
+    )
+
+    train = demand[:train_end]
+    validation = demand[train_end:validation_end]
+    test = demand[validation_end:]
+
+    if len(train) < 4 or not validation or not test:
+        raise ValueError(
+            "Insufficient observations in dataset partitions."
+        )
+
+    return train, validation, test
+
+
+def iter_sku_demand(dataframe: pd.DataFrame):
+
+    required = {"sku", "date", "demand"}
+
+    if not required.issubset(dataframe.columns):
+        raise ValueError(
+            "Dataset must contain sku, date and demand."
+        )
+
+    data = dataframe.copy()
+
+    if data["sku"].isna().any():
+        raise ValueError("SKU identifiers cannot be missing.")
+
+    data["date"] = pd.to_datetime(
+        data["date"],
+        errors="raise",
+    )
+
+    if data["date"].isna().any():
+        raise ValueError("Dates cannot be missing.")
+
+    data["demand"] = pd.to_numeric(
+        data["demand"],
+        errors="raise",
+    )
+
+    demand_values = data["demand"].to_numpy(dtype=float)
+
+    if (
+        not np.isfinite(demand_values).all()
+        or (demand_values < 0).any()
+    ):
+        raise ValueError(
+            "Demand must be finite and non-negative."
+        )
+
+    if data.duplicated(["sku", "date"]).any():
+        raise ValueError(
+            "Duplicate SKU-date observations detected."
+        )
+
+    for sku, group in data.groupby("sku", sort=False):
+
+        ordered = group.sort_values("date")
+
+        yield sku, ordered["demand"].astype(float).tolist()
+
+
+def rolling_one_step_forecasts(
+    initial_history: list[float],
+    actual: list[float],
+    predict_next: Callable[[list[float]], float],
+) -> list[float]:
+    """
+    Predict each target before revealing its actual value.
+
+    All models use the same expanding observation history.
+    """
+
+    if not initial_history or not actual:
+        raise ValueError(
+            "History and evaluation observations are required."
+        )
+
+    history = list(initial_history)
+    predictions = []
+
+    for actual_value in actual:
+
+        prediction = float(
+            predict_next(history)
+        )
+
+        if not np.isfinite(prediction):
+            raise ValueError("Non-finite forecast generated.")
+
+        predictions.append(prediction)
+
+        history.append(float(actual_value))
+
+    return predictions
+
+
+def metric_dictionary(
+    actual: list[float],
+    predictions: list[float],
 ) -> dict:
 
-    model = MLForecaster(
-        n_estimators=n_estimators,
-        random_state=42,
-    )
-
-    model.fit(
-        pd.Series(
-            train,
-            dtype=float,
-        )
-    )
-
-    history = list(train)
-
-    predictions: list[float] = []
-
-    for actual_value in validation:
-
-        prediction = model.predict(
-            pd.Series(
-                history,
-                dtype=float,
-            )
-        )[-1]
-
-        predictions.append(
-            float(prediction)
-        )
-
-        # Rolling one-step-ahead validation:
-        # reveal the actual observation before
-        # generating the next prediction.
-        history.append(
-            float(actual_value)
-        )
-
     metrics = evaluate_forecast(
-        validation,
+        actual,
         predictions,
     )
 
     return {
-        "n_estimators": n_estimators,
         "mae": metrics.mae,
         "rmse": metrics.rmse,
         "mape": metrics.mape,
     }
 
 
+def evaluate_random_forest_on_validation(
+    train: list[float],
+    validation: list[float],
+    n_estimators: int,
+    random_state: int = 42,
+) -> dict:
+
+    model = MLForecaster(
+        n_estimators=n_estimators,
+        random_state=random_state,
+    )
+
+    model.fit(pd.Series(train, dtype=float))
+
+    predictions = rolling_one_step_forecasts(
+        initial_history=train,
+        actual=validation,
+        predict_next=model.predict_next,
+    )
+
+    return {
+        "n_estimators": n_estimators,
+        **metric_dictionary(validation, predictions),
+    }
+
+
 def select_random_forest_complexity(
     train: list[float],
     validation: list[float],
+    random_state: int = 42,
 ) -> tuple[int, pd.DataFrame]:
 
-    validation_results: list[dict] = []
+    results = []
 
     for n_estimators in RANDOM_FOREST_CANDIDATES:
 
-        result = evaluate_random_forest_on_validation(
-            train=train,
-            validation=validation,
-            n_estimators=n_estimators,
+        results.append(
+            evaluate_random_forest_on_validation(
+                train=train,
+                validation=validation,
+                n_estimators=n_estimators,
+                random_state=random_state,
+            )
         )
 
-        validation_results.append(
-            result
-        )
+    validation_results = pd.DataFrame(results)
 
-    validation_dataframe = pd.DataFrame(
-        validation_results
-    )
-
-    # MAE is the primary model-selection criterion.
-    selected_row = (
-        validation_dataframe
-        .sort_values(
-            ["mae", "rmse", "n_estimators"]
-        )
-        .iloc[0]
-    )
-
-    selected_n_estimators = int(
-        selected_row["n_estimators"]
-    )
+    selected = validation_results.sort_values(
+        ["mae", "rmse", "n_estimators"]
+    ).iloc[0]
 
     return (
-        selected_n_estimators,
-        validation_dataframe,
+        int(selected["n_estimators"]),
+        validation_results,
     )
 
 
@@ -135,57 +239,45 @@ def evaluate_baseline_model(
     horizon: int,
 ) -> dict:
 
-    # Baselines do not require hyperparameter selection.
-    # The validation period is therefore retained as a
-    # chronological holdout and the final baseline forecast
-    # is generated from train + validation.
+    predictors = {
 
-    history = (
-        train
-        + validation
-    )
-
-    actual = test[:horizon]
-
-    if model_name == "NAIVE":
-
-        predictions = naive_forecast(
+        "NAIVE": lambda history: naive_forecast(
             history,
-            horizon,
-        )
+            1,
+        )[0],
 
-    elif model_name == "MOVING_AVERAGE":
+        "MOVING_AVERAGE": lambda history:
+            moving_average_forecast(
+                history,
+                1,
+                window=7,
+            )[0],
 
-        predictions = moving_average_forecast(
-            history,
-            horizon,
-            window=7,
-        )
+        "SEASONAL_NAIVE": lambda history:
+            seasonal_naive_forecast(
+                history,
+                1,
+                season_length=7,
+            )[0],
+    }
 
-    elif model_name == "SEASONAL_NAIVE":
-
-        predictions = seasonal_naive_forecast(
-            history,
-            horizon,
-            season_length=7,
-        )
-
-    else:
-
+    if model_name not in predictors:
         raise ValueError(
             f"Unknown baseline model: {model_name}"
         )
 
-    metrics = evaluate_forecast(
-        actual,
-        predictions,
+    if horizon <= 0:
+        raise ValueError("Horizon must be positive.")
+
+    actual = test[:horizon]
+
+    predictions = rolling_one_step_forecasts(
+        initial_history=train + validation,
+        actual=actual,
+        predict_next=predictors[model_name],
     )
 
-    return {
-        "mae": metrics.mae,
-        "rmse": metrics.rmse,
-        "mape": metrics.mape,
-    }
+    return metric_dictionary(actual, predictions)
 
 
 def evaluate_final_random_forest(
@@ -194,65 +286,32 @@ def evaluate_final_random_forest(
     test: list[float],
     horizon: int,
     n_estimators: int,
+    random_state: int = 42,
 ) -> dict:
 
-    # After validation-based model selection, combine
-    # training and validation data to fit the final model.
-    final_training_data = (
-        train
-        + validation
-    )
+    if horizon <= 0:
+        raise ValueError("Horizon must be positive.")
+
+    final_training_data = train + validation
 
     model = MLForecaster(
         n_estimators=n_estimators,
-        random_state=42,
+        random_state=random_state,
     )
 
     model.fit(
-        pd.Series(
-            final_training_data,
-            dtype=float,
-        )
-    )
-
-    history = list(
-        final_training_data
+        pd.Series(final_training_data, dtype=float)
     )
 
     actual = test[:horizon]
 
-    predictions: list[float] = []
-
-    for actual_value in actual:
-
-        prediction = model.predict(
-            pd.Series(
-                history,
-                dtype=float,
-            )
-        )[-1]
-
-        predictions.append(
-            float(prediction)
-        )
-
-        # Rolling one-step-ahead test evaluation.
-        # The test observation becomes available only
-        # after the current prediction is generated.
-        history.append(
-            float(actual_value)
-        )
-
-    metrics = evaluate_forecast(
-        actual,
-        predictions,
+    predictions = rolling_one_step_forecasts(
+        initial_history=final_training_data,
+        actual=actual,
+        predict_next=model.predict_next,
     )
 
-    return {
-        "mae": metrics.mae,
-        "rmse": metrics.rmse,
-        "mape": metrics.mape,
-    }
+    return metric_dictionary(actual, predictions)
 
 
 def run_forecasting_comparison(
@@ -260,82 +319,28 @@ def run_forecasting_comparison(
     config: ExperimentConfig,
 ) -> pd.DataFrame:
 
-    results: list[dict] = []
+    config.validate()
 
-    for sku in dataframe["sku"].unique():
+    results = []
 
-        sku_data = (
-            dataframe[
-                dataframe["sku"] == sku
-            ]
-            .sort_values("date")
+    for sku, demand in iter_sku_demand(dataframe):
+
+        train, validation, test = split_demand(
+            demand,
+            config,
         )
 
-        demand = (
-            sku_data["demand"]
-            .astype(float)
-            .tolist()
-        )
+        # Evaluate the complete held-out test period.
+        horizon = len(test)
 
-        if len(demand) < 10:
-            raise ValueError(
-                f"Insufficient observations for {sku}."
-            )
+        common = {
+            "sku": sku,
+            "train_observations": len(train),
+            "validation_observations": len(validation),
+            "test_observations": horizon,
+        }
 
-        # ---------------------------------------------------------
-        # CHRONOLOGICAL TRAIN / VALIDATION / TEST SPLIT
-        # ---------------------------------------------------------
-
-        train_end = int(
-            len(demand)
-            * config.train_ratio
-        )
-
-        validation_size = int(
-            len(demand)
-            * config.validation_ratio
-        )
-
-        validation_end = (
-            train_end
-            + validation_size
-        )
-
-        train = demand[
-            :train_end
-        ]
-
-        validation = demand[
-            train_end:validation_end
-        ]
-
-        test = demand[
-            validation_end:
-        ]
-
-        horizon = min(
-            config.forecast_horizon,
-            len(test),
-        )
-
-        if horizon <= 0:
-            raise ValueError(
-                f"No test observations available for {sku}."
-            )
-
-        actual = test[:horizon]
-
-        # ---------------------------------------------------------
-        # BASELINE MODELS
-        # ---------------------------------------------------------
-
-        baseline_models = (
-            "NAIVE",
-            "MOVING_AVERAGE",
-            "SEASONAL_NAIVE",
-        )
-
-        for model_name in baseline_models:
+        for model_name in BASELINE_MODELS:
 
             metrics = evaluate_baseline_model(
                 model_name=model_name,
@@ -347,98 +352,80 @@ def run_forecasting_comparison(
 
             results.append(
                 {
-                    "sku": sku,
+                    **common,
                     "model": model_name,
                     "n_estimators": None,
-                    "train_observations": len(train),
-                    "validation_observations": len(
-                        validation
-                    ),
-                    "test_observations": len(
-                        actual
-                    ),
-                    "mae": metrics["mae"],
-                    "rmse": metrics["rmse"],
-                    "mape": metrics["mape"],
+                    **metrics,
                 }
             )
 
-        # ---------------------------------------------------------
-        # RANDOM FOREST MODEL SELECTION
-        # ---------------------------------------------------------
-
-        selected_n_estimators, validation_results = (
+        selected, validation_results = (
             select_random_forest_complexity(
                 train=train,
                 validation=validation,
+                random_state=config.random_seed,
             )
         )
-
-        # ---------------------------------------------------------
-        # FINAL RANDOM FOREST TEST EVALUATION
-        # ---------------------------------------------------------
 
         metrics = evaluate_final_random_forest(
             train=train,
             validation=validation,
             test=test,
             horizon=horizon,
-            n_estimators=selected_n_estimators,
+            n_estimators=selected,
+            random_state=config.random_seed,
         )
 
         results.append(
             {
-                "sku": sku,
+                **common,
                 "model": "RANDOM_FOREST",
-                "n_estimators": selected_n_estimators,
-                "train_observations": len(train),
-                "validation_observations": len(
-                    validation
-                ),
-                "test_observations": len(
-                    actual
-                ),
-                "mae": metrics["mae"],
-                "rmse": metrics["rmse"],
-                "mape": metrics["mape"],
+                "n_estimators": selected,
+                **metrics,
             }
         )
 
         print(
-            f"{sku}: "
-            f"selected Random Forest = "
-            f"{selected_n_estimators} trees"
+            f"{sku}: selected Random Forest = "
+            f"{selected} trees"
         )
 
         print(
-            validation_results.to_string(
-                index=False
-            )
+            validation_results.to_string(index=False)
         )
 
-        print()
+    columns = [
+        "sku",
+        "model",
+        "n_estimators",
+        "train_observations",
+        "validation_observations",
+        "test_observations",
+        "mae",
+        "rmse",
+        "mape",
+    ]
 
     return pd.DataFrame(
-        results
+        results,
+        columns=columns,
     )
 
 
 def main() -> None:
 
     config = ExperimentConfig()
-    config.validate()
 
     dataset_path = Path(
         "experiments/data/retail_demand.csv"
     )
 
     output_path = Path(
-        "experiments/results/forecasting_comparison.csv"
+        "experiments/results/enhanced/"
+        "forecasting_comparison.csv"
     )
 
-    dataframe = pd.read_csv(
-        dataset_path
-    )
+    dataframe = pd.read_csv(dataset_path)
 
     results = run_forecasting_comparison(
         dataframe=dataframe,
@@ -450,18 +437,7 @@ def main() -> None:
         exist_ok=True,
     )
 
-    results.to_csv(
-        output_path,
-        index=False,
-    )
-
-    print(
-        "\nForecasting comparison completed."
-    )
-
-    print(
-        "\nFinal untouched-test performance:"
-    )
+    results.to_csv(output_path, index=False)
 
     summary = (
         results.groupby("model")[
@@ -471,21 +447,17 @@ def main() -> None:
         .sort_values("mae")
     )
 
+    print("\nCorrected forecasting comparison complete.")
+
+    print("\nMean per-SKU test performance:")
     print(summary)
 
     print(
-        "\nResults by SKU:"
+        "\nTotal out-of-sample forecasts:",
+        results["test_observations"].sum(),
     )
 
-    print(
-        results.to_string(
-            index=False
-        )
-    )
-
-    print(
-        f"\nResults saved to: {output_path}"
-    )
+    print(f"\nResults saved to: {output_path}")
 
 
 if __name__ == "__main__":
