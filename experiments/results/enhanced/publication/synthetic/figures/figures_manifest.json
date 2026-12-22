@@ -1,0 +1,47 @@
+{
+  "datasets": [
+    "synthetic"
+  ],
+  "figure_count": 5,
+  "figure_sources": {
+    "figure1_forecasting_performance": {
+      "sha256": "476445b0ad9551410dc5ec43e0ccff9cddda0b3d6685ccd82792a8de8384a2f7",
+      "table": "table2_forecasting_performance.csv"
+    },
+    "figure2_paired_mase_effects": {
+      "sha256": "67d4958e4f432942c15d9de4d5af935ccfc44125435cdf0bdd7d631e2cd9c5af",
+      "table": "table3_paired_mase_effects.csv"
+    },
+    "figure3_governance_violations": {
+      "sha256": "52e6358ca286d49ea86ec09fdb087a3d594620a909466bc991c57fc277538647",
+      "table": "table4_governance_outcomes.csv"
+    },
+    "figure4_recovery_function_calls": {
+      "sha256": "2cf9c4d96d66267d3eca1c7fcd3fb0acd9f533203594b21920158b8428a6d2b6",
+      "table": "tableS3_topology_by_failure_stage.csv"
+    },
+    "figure5_operational_node_invocations": {
+      "sha256": "fa8355233a9685d2c80f525b04aa7f659c8441ae7743d902605f184cea297ce7",
+      "table": "table5_factorial_topology_outcomes.csv"
+    }
+  },
+  "formats": [
+    "png",
+    "pdf"
+  ],
+  "output_checksums": {
+    "figure1_forecasting_performance.pdf": "7322b1b5d818ca219c3ff4d92df68c9bd10145a4fd7e6e371f5895f0d28df50b",
+    "figure1_forecasting_performance.png": "59bcca69255e7e00969477a491312cb9dcf38f05542c45d0aeb94a41eb3ef257",
+    "figure2_paired_mase_effects.pdf": "0bf5d589b44d03b5ba238e9456ceab3a6c63d38ff45ea5b738fa7eed239c25aa",
+    "figure2_paired_mase_effects.png": "0dd7f20a6a6769fb9c51277b91372fa060ba2ed750432991829fd70afd0f0926",
+    "figure3_governance_violations.pdf": "b901bef1b11cab46da2261af9820f1ca954f303c534382eb300ced8f984be9f4",
+    "figure3_governance_violations.png": "71fdc9fea0602b3cfa2512998a4ee0d0d04872d6fb3c598ce75a5fd21473f06a",
+    "figure4_recovery_function_calls.pdf": "1f33ecb841d20376361757c31ead24aceea52227537567f0269ed34e5f6a7de3",
+    "figure4_recovery_function_calls.png": "c016ee4f1ab14c2e3b619e125edacff6490608963d4b979d34f742148f62b0e9",
+    "figure5_operational_node_invocations.pdf": "e30ddc4f0359b1bd47b4804f1abdcbfd01cb0cdc45840e720dca97308a44a0ad",
+    "figure5_operational_node_invocations.png": "f314218c165e6284b0fd66dfbd8c793366ed97cbbf5edaf92d8b917c8deb418a"
+  },
+  "png_dpi": 300,
+  "schema_version": 1,
+  "source_table_manifest_sha256": "07597f66578d331d47cf5a88ed10c4fbfddbfcd34b92854aa7a017f1fcc54963"
+}

@@ -1,0 +1,61 @@
+{
+  "datasets": [
+    "synthetic"
+  ],
+  "forecasting_effect_direction": "Positive values favour Random Forest",
+  "forecasting_intervals": "Exploratory paired series-level percentile bootstrap intervals",
+  "forecasting_primary_metric": "MASE",
+  "missing_values": "Undefined or inapplicable metrics are left blank",
+  "output_checksums": {
+    "table1_experimental_design.csv": "fffc5b395a4269e1dec54aedd04a15874624bacc87bc95cd33e8f5719cdf239f",
+    "table2_forecasting_performance.csv": "476445b0ad9551410dc5ec43e0ccff9cddda0b3d6685ccd82792a8de8384a2f7",
+    "table3_paired_mase_effects.csv": "67d4958e4f432942c15d9de4d5af935ccfc44125435cdf0bdd7d631e2cd9c5af",
+    "table4_governance_outcomes.csv": "52e6358ca286d49ea86ec09fdb087a3d594620a909466bc991c57fc277538647",
+    "table5_factorial_topology_outcomes.csv": "fa8355233a9685d2c80f525b04aa7f659c8441ae7743d902605f184cea297ce7",
+    "table6_matched_function_call_effects.csv": "29e90334e8726e0324fdf18c589c370998f456298db97ae61ff93971a663fb97",
+    "tableS1_paired_mae_effects.csv": "cf013c149fe537a187f601e3dd35d5f8bb6195850eb33d4d2249369923afe3ad",
+    "tableS2_governance_by_scenario.csv": "22a5ce0d4c51053286546f1da84f57e2fb36753f6758096ed6c05c0e8eb3a807",
+    "tableS3_topology_by_failure_stage.csv": "2cf9c4d96d66267d3eca1c7fcd3fb0acd9f533203594b21920158b8428a6d2b6",
+    "tableS4_factorial_effects.csv": "1fb7f18123f62ebc1c2419e53d189fceac2b2e754fd581ab3150cd25aa6f9f3a"
+  },
+  "output_rows": {
+    "table1_experimental_design.csv": 1,
+    "table2_forecasting_performance.csv": 4,
+    "table3_paired_mase_effects.csv": 3,
+    "table4_governance_outcomes.csv": 4,
+    "table5_factorial_topology_outcomes.csv": 12,
+    "table6_matched_function_call_effects.csv": 11,
+    "tableS1_paired_mae_effects.csv": 3,
+    "tableS2_governance_by_scenario.csv": 20,
+    "tableS3_topology_by_failure_stage.csv": 44,
+    "tableS4_factorial_effects.csv": 275
+  },
+  "schema_version": 1,
+  "source_manifests": {
+    "synthetic": {
+      "forecasting": {
+        "manifest": "experiments/results/enhanced/synthetic_forecasting/forecasting_manifest.json",
+        "sha256": "fd937d9cf829cd5b6899c5b43e59bb8f0bb8dc05628c731c9f34cc864b1cd3a1"
+      },
+      "governance": {
+        "manifest": "experiments/results/enhanced/synthetic_governance/governance_manifest.json",
+        "sha256": "5f7889d2d56711418c9ed7088e47a4f5d6c6b640114fb7e28568b3d9c5b80a78"
+      },
+      "operational_environments": {
+        "manifest": "experiments/results/enhanced/synthetic_operations/environment_manifest.json",
+        "sha256": "dae7b3c9ee88f3a12be57031b2f52f83de692084a3f84aee0ff0d805856bea48"
+      },
+      "statistics": {
+        "manifest": "experiments/results/enhanced/synthetic_statistics/statistics_manifest.json",
+        "sha256": "4e4afc72d3aa61329700620690c4d209d6bcfefa4d792d288a1481cc55020ba9"
+      },
+      "topology": {
+        "manifest": "experiments/results/enhanced/synthetic_topology/topology_manifest.json",
+        "sha256": "a7e97e169f6c0c126ade0b6c665d6239f2a98c35cd69a594f486fc7dbe8e1f1d"
+      }
+    }
+  },
+  "topology_architecture_effect_direction": "Five-agent minus single-agent",
+  "topology_pooling": "Environment-weighted aggregation after equality checks across datasets",
+  "topology_recovery_effect_direction": "Full restart minus stage-local recovery"
+}

@@ -1,0 +1,2 @@
+dataset,product_series,days_per_series,total_daily_observations,training_days,validation_days,test_days,test_observations_per_model,zero_sales_test_observations,zero_sales_test_pct,forecast_predictions,governance_environments,governance_result_observations,sensitive_environments,topology_environments,topology_result_observations
+synthetic,10,365,3650,255,54,56,560,0,0.0,2240,3360,11200,2240,480,21120

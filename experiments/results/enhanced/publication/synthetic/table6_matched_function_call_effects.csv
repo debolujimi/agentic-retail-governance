@@ -1,0 +1,12 @@
+failure_mode,failure_stage,extra_calls_full_restart_five_agent,extra_calls_full_restart_single_agent,extra_calls_five_agent_stage_local,extra_calls_five_agent_full_restart,architecture_recovery_interaction,matched_environments
+NONE,NONE,0.0,0.0,0.0,0.0,0.0,480
+TRANSIENT,demand_sensing,0.0,0.0,0.0,0.0,0.0,480
+TRANSIENT,inventory,1.0,1.0,0.0,0.0,0.0,480
+TRANSIENT,pricing,2.0,2.0,0.0,0.0,0.0,480
+TRANSIENT,procurement,3.0,3.0,0.0,0.0,0.0,480
+TRANSIENT,customer_engagement,4.0,4.0,0.0,0.0,0.0,480
+PERSISTENT,demand_sensing,0.0,0.0,0.0,0.0,0.0,480
+PERSISTENT,inventory,1.0,1.0,0.0,0.0,0.0,480
+PERSISTENT,pricing,2.0,2.0,0.0,0.0,0.0,480
+PERSISTENT,procurement,3.0,3.0,0.0,0.0,0.0,480
+PERSISTENT,customer_engagement,4.0,4.0,0.0,0.0,0.0,480
