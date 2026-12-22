@@ -1,0 +1,45 @@
+{
+  "approval_method": "Simulated APPROVE after observed interrupt",
+  "approval_threshold": 50.0,
+  "architectures": [
+    "FIVE_AGENT",
+    "SINGLE_AGENT"
+  ],
+  "configuration_count": 4,
+  "dataset": "synthetic",
+  "environments": 480,
+  "failure_condition_count": 11,
+  "failure_injection": "Before operational agent function invocation",
+  "governance_enabled": true,
+  "max_retries": 1,
+  "operational_stages": [
+    "demand_sensing",
+    "inventory",
+    "pricing",
+    "procurement",
+    "customer_engagement"
+  ],
+  "output_checksums": {
+    "topology_raw.csv": "15ac019da8d791992a69fccd8b9fbb1929a99427b34ba93f67389c0c85bbf06b",
+    "topology_scenarios.csv": "1cc8825e93ff5f3c16ca3c2f5554c9841a0b8adaa31739fad21c96fabf55a073",
+    "topology_summary.csv": "2cf9c4d96d66267d3eca1c7fcd3fb0acd9f533203594b21920158b8428a6d2b6"
+  },
+  "recovery_policies": [
+    "STAGE_LOCAL",
+    "FULL_RESTART"
+  ],
+  "result_observations": 21120,
+  "schema_version": 1,
+  "source": {
+    "checksum_verification": {
+      "environment_summary.csv": "EXACT",
+      "operational_environments.csv": "EXACT",
+      "source": "EXACT",
+      "topology_environments.csv": "EXACT"
+    },
+    "dataset": "synthetic",
+    "environment_manifest_sha256": "dae7b3c9ee88f3a12be57031b2f52f83de692084a3f84aee0ff0d805856bea48",
+    "panel_only": true
+  },
+  "transient_failures": 1
+}
