@@ -1,6 +1,6 @@
 # Experimental Evaluation of a Governed Multi-Agent Architecture for Integrated Retail Operations
 
-[![Python Tests](https://github.com/debolujimi/agentic-retail/actions/workflows/tests.yml/badge.svg)](https://github.com/debolujimi/agentic-retail/actions/workflows/tests.yml)
+[![Python Tests](https://github.com/debolujimi/agentic-retail-governance/actions/workflows/tests.yml/badge.svg)](https://github.com/debolujimi/agentic-retail-governance/actions/workflows/tests.yml)
 
 This repository contains the implementation and experimental evaluation of a governed multi-agent architecture for integrated retail operations.
 
@@ -62,8 +62,8 @@ The complete test suite is also executed automatically through GitHub Actions us
 Clone the repository:
 
 ```bash
-git clone https://github.com/debolujimi/agentic-retail.git
-cd agentic-retail
+git clone https://github.com/debolujimi/agentic-retail-governance.git
+cd agentic-retail-governance
 ```
 
 Create a Python 3.11 virtual environment.

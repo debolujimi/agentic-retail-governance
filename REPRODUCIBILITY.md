@@ -1,4 +1,4 @@
-﻿# Reproducibility Guide
+# Reproducibility Guide
 
 This document provides instructions for reproducing the computational experiments, evaluation outputs, publication tables, figures, and automated tests associated with this repository.
 
@@ -6,7 +6,7 @@ This document provides instructions for reproducing the computational experiment
 
 **Project:** Agentic Retail
 **Associated manuscript:** *Experimental Evaluation of a Governed Multi-Agent Architecture for Integrated Retail Operations*
-**Repository:** https://github.com/debolujimi/agentic-retail
+**Repository:** https://github.com/debolujimi/agentic-retail-governance
 **Author:** Peter Olujimi
 
 The repository implements and experimentally evaluates a governed multi-agent architecture for integrated retail operations under controlled experimental conditions.
@@ -40,8 +40,8 @@ A clean Python virtual environment is recommended.
 Clone the repository:
 
 ```bash
-git clone https://github.com/debolujimi/agentic-retail.git
-cd agentic-retail
+git clone https://github.com/debolujimi/agentic-retail-governance.git
+cd agentic-retail-governance
 ```
 
 Create a virtual environment:
@@ -405,3 +405,34 @@ LICENSE
 ```
 
 for the full licence terms.
+
+## Independent Repository Baseline
+
+This repository was established as an independent research
+workspace on 22 December 2026.
+
+- Original release: v1.0.0
+- Original baseline commit: a0558a8
+- Python version: 3.11.9
+- Validation platform: Windows
+- Automated test results: 593 passed
+- Dependency consistency: No broken requirements found
+
+The original requirements-lock.txt is retained for historical
+traceability.
+
+The requirements-baseline.txt file records the exact installed
+Python package versions used during the independent baseline
+validation.
+
+To install this baseline environment, execute:
+
+    python -m pip install -r requirements-baseline.txt
+
+The original v1.0.0 release is preserved unchanged.
+Subsequent methodological enhancements will be versioned
+separately.
+
+The M5 dataset files are maintained locally and excluded from
+Git tracking. The M5 dataset was not used to generate the
+original v1.0.0 experimental results.
