@@ -279,3 +279,74 @@ The controlled experimental data documented here support the experimental evalua
 ## Author
 
 Peter Olujimi
+## Enhanced M5 Real-World Evaluation Pathway
+
+The preceding description of synthetic-only experiments
+applies to the original v1.0.0 research release.
+
+The enhanced research branch introduces a real-world
+retail sales evaluation pathway using the M5 dataset.
+
+### Sampling and Preparation
+
+- Selection seed: 42
+- Selected product-store series: 10
+- One eligible series per store
+- Minimum positive-sales training days: 28
+- Observation window: 2015-04-26 to 2016-04-24
+- Total observations: 3,650
+
+| Partition | Days per series | Total observations |
+|---|---:|---:|
+| Training | 255 | 2,550 |
+| Validation | 54 | 540 |
+| Testing | 56 | 560 |
+
+Series selection uses training observations exclusively.
+Validation and test outcomes do not influence selection.
+
+The preparation pipeline retains all zero-sales
+observations and joins weekly selling prices using
+store, product and week identifiers.
+
+The prepared dataset contains observed unit sales,
+not independently measured customer demand.
+
+No missing selling prices were identified in the
+selected experimental sample.
+
+### Data Integrity
+
+Raw sales SHA-256:
+f368e66ed1dbecb48b2cc8fc589bf68b3deddbbb36bf5c88b4d6d0a09b9b6724
+
+Raw calendar SHA-256:
+d12b5914ef03e66649adf5dd9e996e6602251c22b7a6af8f1f7e3aa12f8860f5
+
+Raw selling prices SHA-256:
+9da3ad1f8b8ccacdbdc70612191dd375ec24a4ac6625c24b75b3bc60b0bed2ef
+
+Prepared dataset SHA-256 in the validated local environment:
+99869390d4fb96c5d45cc1c66419f4aba94fdef222e49b1197b50755415a789b
+
+### Reproduction
+
+    python -m experiments.data.m5_sampling
+    python -m experiments.data.m5_preparation
+
+Raw files, prepared observations and sampling manifests
+remain local and are excluded from Git tracking.
+
+The selected sample is not intended to reproduce the
+full M5 forecasting competition or establish general
+representativeness of retail operations.
+
+### Reference
+
+Makridakis, S., Spiliotis, E., and Assimakopoulos, V. (2022).
+The M5 competition: Background, organization, and
+implementation. International Journal of Forecasting,
+38(4), 1325-1336.
+
+https://doi.org/10.1016/j.ijforecast.2021.07.007
+
